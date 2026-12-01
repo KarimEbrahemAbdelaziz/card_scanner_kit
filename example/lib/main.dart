@@ -1,27 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'home_page.dart';
+import 'app/example_app.dart';
 
-void main() => runApp(const ExampleApp());
+export 'app/example_app.dart';
 
-/// Root of the example app.
-///
-/// Opens the library's scanner and a debug live scan. The full showcase
-/// (custom UI demo, photo scanning, settings) arrives in milestone 6.
-class ExampleApp extends StatelessWidget {
-  const ExampleApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Card Scanner Plus',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF4F46E5)),
-      darkTheme: ThemeData(
-        colorSchemeSeed: const Color(0xFF4F46E5),
-        brightness: Brightness.dark,
-      ),
-      home: const HomePage(),
-    );
-  }
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind the status and navigation bars; screens pad themselves.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
+  runApp(const ExampleApp());
 }

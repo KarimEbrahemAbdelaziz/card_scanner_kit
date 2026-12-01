@@ -4,9 +4,10 @@ import 'dart:collection';
 import 'package:card_scanner_plus/card_scanner_plus.dart';
 import 'package:flutter/material.dart';
 
+import '../app/settings_scope.dart';
+import '../result/result_page.dart';
 import 'debug_overlay.dart';
 import 'debug_overlay_painter.dart';
-import 'result_sheet.dart';
 import 'scan_panel.dart';
 
 /// A live scanner for on-device tuning: the library's [CardScannerView]
@@ -15,15 +16,15 @@ import 'scan_panel.dart';
 ///
 /// It also shows integration level 2: the page owns a
 /// [CardScannerController] and reacts to its states.
-class LiveScanPage extends StatefulWidget {
-  const LiveScanPage({super.key});
+class DebugScannerPage extends StatefulWidget {
+  const DebugScannerPage({super.key});
 
   @override
-  State<LiveScanPage> createState() => _LiveScanPageState();
+  State<DebugScannerPage> createState() => _DebugScannerPageState();
 }
 
-class _LiveScanPageState extends State<LiveScanPage> {
-  final _controller = CardScannerController();
+class _DebugScannerPageState extends State<DebugScannerPage> {
+  late final CardScannerController _controller;
   DebugOptions _debug = const DebugOptions();
 
   /// The progress to show in the panel; kept while the result sheet is up.
@@ -36,6 +37,9 @@ class _LiveScanPageState extends State<LiveScanPage> {
   @override
   void initState() {
     super.initState();
+    _controller = CardScannerController(
+      options: SettingsScope.read(context).toScanOptions(),
+    );
     _controller.addListener(_onChanged);
   }
 
@@ -77,18 +81,17 @@ class _LiveScanPageState extends State<LiveScanPage> {
 
   Future<void> _showResult(ScannedCard card) async {
     _showingResult = true;
-    final again = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => ResultSheet(card: card),
+    final action = await Navigator.of(context).push(
+      MaterialPageRoute<ResultAction>(
+        builder: (context) => ResultPage(card: card, source: 'Debug scanner'),
+      ),
     );
     _showingResult = false;
     if (!mounted) return;
-    if (again ?? true) {
-      await _reset();
-    } else {
+    if (action == ResultAction.done) {
       Navigator.of(context).pop();
+    } else {
+      await _reset();
     }
   }
 
@@ -130,7 +133,7 @@ class _LiveScanPageState extends State<LiveScanPage> {
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: const Text('Live scan'),
+        title: const Text('Debug scanner'),
         actions: [
           if (_controller.hasTorch)
             IconButton(

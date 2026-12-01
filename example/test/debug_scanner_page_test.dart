@@ -1,57 +1,22 @@
-import 'package:card_scanner_plus_example/live_scan/debug_overlay_painter.dart';
-import 'package:card_scanner_plus_example/live_scan/live_scan_page.dart';
-import 'package:card_scanner_plus_example/live_scan/result_sheet.dart';
+import 'package:card_scanner_plus_example/debug/debug_overlay_painter.dart';
+import 'package:card_scanner_plus_example/debug/debug_scanner_page.dart';
+import 'package:card_scanner_plus_example/result/result_page.dart';
 import 'package:card_scanner_plus_platform_interface/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-RecognizedTextLine _line(
-  String text,
-  double left,
-  double top,
-  double width,
-  double height,
-) => RecognizedTextLine(
-  text,
-  NormalizedBox(left: left, top: top, width: width, height: height),
-  confidence: 0.9,
-);
+import 'support/test_support.dart';
 
-/// A card front as the platform would report it.
-final _front = [
-  _line('4242 4242 4242 4242', 0.1, 0.35, 0.8, 0.04),
-  _line('VALID THRU 08/29', 0.4, 0.41, 0.3, 0.015),
-  _line('JANE DOE', 0.1, 0.45, 0.3, 0.03),
-];
+final _front = cardFront;
 
 void main() {
   late FakeCardScannerPlatform fake;
-  late CardScannerPlatform original;
 
-  setUp(() {
-    original = CardScannerPlatform.instance;
-    // iOS reports a portrait preview: the camera frame is already upright.
-    fake = FakeCardScannerPlatform(
-      preview: const ScannerPreview(
-        textureId: 1,
-        width: 1080,
-        height: 1920,
-        hasTorch: true,
-      ),
-    );
-    CardScannerPlatform.instance = fake;
-  });
-
-  tearDown(() {
-    CardScannerPlatform.instance = original;
-  });
+  setUp(() => fake = installFakePlatform());
 
   Future<void> pumpPage(WidgetTester tester) async {
-    tester.view
-      ..physicalSize = const Size(1179, 2556)
-      ..devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(home: LiveScanPage()));
+    usePhoneScreen(tester);
+    await tester.pumpWidget(withSettings(const DebugScannerPage()));
     await tester.pump();
     await tester.pump();
   }
@@ -77,7 +42,7 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(find.byType(ResultSheet), findsOneWidget);
+    expect(find.byType(ResultPage), findsOneWidget);
     expect(find.text('•••• •••• •••• 4242'), findsWidgets);
     expect(find.text('JANE DOE'), findsWidgets);
     expect(find.text('08/29'), findsWidgets);
@@ -87,9 +52,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('4242 4242 4242 4242'), findsOneWidget);
 
-    await tester.tap(find.text('Scan again'));
+    await tester.scrollUntilVisible(find.text('Scan another card'), 200);
+    await tester.tap(find.text('Scan another card'));
     await tester.pumpAndSettle();
-    expect(find.byType(ResultSheet), findsNothing);
+    expect(find.byType(ResultPage), findsNothing);
     expect(fake.isPaused, isFalse);
   });
 
@@ -100,6 +66,8 @@ void main() {
     await tester.pump();
     expect(find.text('•••• •••• •••• 4242'), findsOneWidget);
     expect(find.text('Hold still…'), findsOneWidget);
+    expect(find.text('1/3'), findsNWidgets(2), reason: 'number and expiry');
+    expect(find.text('1/5'), findsOneWidget, reason: 'the name needs 5');
   });
 
   testWidgets('hides the debug boxes until they are switched on', (
@@ -190,7 +158,7 @@ void main() {
 
   testWidgets('stops the camera when the page closes', (tester) async {
     await pumpPage(tester);
-    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pumpWidget(withSettings(const SizedBox()));
     await tester.pump();
     expect(fake.isRunning, isFalse);
   });

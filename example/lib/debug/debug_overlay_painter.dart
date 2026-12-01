@@ -58,6 +58,7 @@ class DebugOverlayPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (options.showLines) _paintLines(canvas);
     if (options.showFields) {
+      _paintLinks(canvas);
       _paintField(canvas, step.result.number?.boxes, numberColor);
       _paintField(canvas, step.result.expiry?.boxes, expiryColor);
       _paintField(canvas, step.result.holderName?.boxes, nameColor);
@@ -87,6 +88,42 @@ class DebugOverlayPainter extends CustomPainter {
         painter.paint(canvas, rect.topLeft - Offset(0, painter.height + 1));
       }
     }
+  }
+
+  /// Joins the number's groups in reading order and labels the layout the
+  /// parser found, to show how the groups were linked.
+  void _paintLinks(Canvas canvas) {
+    final number = step.result.number;
+    if (number == null || number.boxes.isEmpty) return;
+    final centers = [
+      for (final box in number.boxes) geometry.fromNormalized(box).center,
+    ];
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = numberColor.withValues(alpha: 0.9);
+    for (var i = 1; i < centers.length; i++) {
+      canvas.drawLine(centers[i - 1], centers[i], line);
+    }
+    for (final center in centers) {
+      canvas.drawCircle(center, 4, Paint()..color = numberColor);
+    }
+    final first = geometry.fromNormalized(number.boxes.first);
+    final label = TextPainter(
+      text: TextSpan(
+        text: ' ${number.layout.name} · ${number.boxes.length} groups ',
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          backgroundColor: numberColor,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    label
+      ..paint(canvas, first.topLeft - Offset(0, label.height + 4))
+      ..dispose();
   }
 
   void _paintField(Canvas canvas, List<NormalizedRect>? boxes, Color color) {

@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to scan payment cards on your device. Images never leave your phone.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of a card to read it on your device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -10,6 +10,7 @@ class FieldTile extends StatelessWidget {
     required this.fraction,
     required this.locked,
     required this.color,
+    this.votes,
     super.key,
   });
 
@@ -22,11 +23,20 @@ class FieldTile extends StatelessWidget {
   final bool locked;
   final Color color;
 
+  /// Agreeing reads over the reads needed, for example `2/3`.
+  final String? votes;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Semantics(
-      label: '$label: ${value ?? 'not read yet'}${locked ? ', locked' : ''}',
+      label:
+          '$label: ${value ?? 'not read yet'}'
+          '${locked
+              ? ', locked'
+              : votes == null
+              ? ''
+              : ', $votes votes'}',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
@@ -61,6 +71,16 @@ class FieldTile extends StatelessWidget {
                 ],
               ),
             ),
+            if (votes != null && !locked) ...[
+              const SizedBox(width: 12),
+              Text(
+                votes!,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
             const SizedBox(width: 12),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),

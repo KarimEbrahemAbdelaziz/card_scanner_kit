@@ -1,6 +1,7 @@
 import 'package:card_scanner_plus/card_scanner_plus.dart';
 import 'package:flutter/material.dart';
 
+import '../result/labels.dart';
 import 'debug_overlay_painter.dart';
 import 'field_tile.dart';
 
@@ -63,7 +64,7 @@ class ScanPanel extends StatelessWidget {
                   'Number',
                   if (digits != null && digits.brand.isKnown)
                     digits.brand.displayName,
-                  if (layout != null) layout.name,
+                  if (layout != null) layout.label,
                 ].join(' · '),
                 value: digits == null
                     ? null
@@ -73,6 +74,9 @@ class ScanPanel extends StatelessWidget {
                 fraction: number?.fraction ?? 0,
                 locked: number?.isLocked ?? false,
                 color: DebugOverlayPainter.numberColor,
+                votes: number == null
+                    ? null
+                    : '${number.votes}/${number.threshold}',
               ),
               FieldTile(
                 icon: Icons.event_rounded,
@@ -81,6 +85,9 @@ class ScanPanel extends StatelessWidget {
                 fraction: progress?.expiry.fraction ?? 0,
                 locked: progress?.expiry.isLocked ?? false,
                 color: DebugOverlayPainter.expiryColor,
+                votes: progress == null
+                    ? null
+                    : '${progress.expiry.votes}/${progress.expiry.threshold}',
               ),
               FieldTile(
                 icon: Icons.person_rounded,
@@ -89,6 +96,10 @@ class ScanPanel extends StatelessWidget {
                 fraction: progress?.holderName.fraction ?? 0,
                 locked: progress?.holderName.isLocked ?? false,
                 color: DebugOverlayPainter.nameColor,
+                votes: progress == null
+                    ? null
+                    : '${progress.holderName.votes}/'
+                          '${progress.holderName.threshold}',
               ),
               const SizedBox(height: 8),
               Row(

@@ -13,6 +13,7 @@ dependencies:
     path: ../packages/card_scanner_plus
   flutter:
     sdk: flutter
+  image_picker: ^1.2.4
 
 dev_dependencies:
   # Only for FakeCardScannerPlatform in widget tests.
