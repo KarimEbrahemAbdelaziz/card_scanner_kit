@@ -12,7 +12,7 @@ every milestone, so keep it updated when a decision changes.
 | Platforms | iOS **15.1+** and Android 7.0+ (API 24) in v1 |
 | Toolchain | Flutter 3.44.7 / Dart 3.12.2 (pinned in `.fvmrc`); Xcode 27 |
 | Names | Latin script only in v1 |
-| Distribution | Local git repo only, never published; MIT license |
+| Distribution | Open source on GitHub (MIT); five packages prepared for pub.dev ([PUBLISHING.md](PUBLISHING.md)) |
 | Layout | Federated plugin, several packages in one pub workspace |
 | Privacy | On-device only: no network, no stored frames, number masked in logs |
 | iOS 15 verification | Enforced at build time (deployment target plus `#available`). Device testing runs on newer iOS |
@@ -470,7 +470,9 @@ Android APK.
 
 ## 11. Milestones
 
-All done for `v0.1.0`.
+All done. `v0.1.0` was the internal release; `v1.0.0` is the first public
+release, renamed from `card_scanner_plus` (taken on pub.dev) to
+`card_scanner_kit`.
 
 | # | Milestone | Done when | Status |
 |---|---|---|---|

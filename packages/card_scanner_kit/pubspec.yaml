@@ -13,6 +13,15 @@ topics:
   - credit-card
   - scanner
   - payments
+screenshots:
+  - description: The ready-made scanner with its card frame and field chips.
+    path: doc/screenshots/scanner.png
+  - description: A scanned card with its details and confidence.
+    path: doc/screenshots/result.png
+  - description: A custom overlay built on CardScannerView.
+    path: doc/screenshots/custom.png
+  - description: Scanning a photo or a sample card.
+    path: doc/screenshots/photo.png
 resolution: workspace
 
 environment:

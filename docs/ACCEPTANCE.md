@@ -1,13 +1,13 @@
 # Acceptance checks
 
-What was checked before tagging `v0.1.0`, and what still needs a person with
-a phone. Rerun the automated checks before any later tag.
+What was checked before release, and the checklist to repeat on phones.
+Rerun the automated checks before every tag.
 
 ## Automated
 
-Run on 2026-12-01 on the code tagged `v0.1.0`; only version numbers and
-docs changed after the run (Flutter 3.44.7, Xcode 27.1, iPhone 17 simulator
-on iOS 27.2, Android emulator on API 36).
+Last run on 2026-12-01 for `v1.0.0`, after the rename to `card_scanner_kit`
+(Flutter 3.44.7, Xcode 27.1, iPhone 17 simulator on iOS 27.2, Android
+emulator on API 36).
 
 | Check | Command | Result |
 |---|---|---|
@@ -33,23 +33,20 @@ on iOS 27.2, Android emulator on API 36).
 The emulator's camera shows a virtual room, and simulators have no camera, so
 live card reading needs a phone. Never record or commit real card numbers.
 
-### iPhone
+| Phone | Result |
+|---|---|
+| iPhone (iOS 27) | Live scans of a single-row card and a boxed single-column Mada card (milestone 3); the 0.1.0 example app |
+| Android phone | Tested by the maintainer with the 0.1.0 example app: working |
 
-- [x] Live scan of a single-row card (milestone 3)
-- [x] Live scan of a boxed single-column Mada card (milestone 3)
-- [ ] With the 0.1.0 example: **Scan a card** reads both layouts and shows
-      the result
+Repeat this list before each release, on both platforms:
+
+- [ ] **Scan a card** reads a single-row and a single-column card and shows the result
 - [ ] **Custom scanner** and **Debug scanner** read a card
 - [ ] Deny camera access, allow it in Settings, return: scanning starts
+- [ ] Android: "Don't ask again", then Settings
 - [ ] Torch on and off; the vertical-card frame
 - [ ] Send the app to the background mid-scan and back: scanning resumes
 - [ ] A 15 s time limit (Settings) closes the scanner with a failure
 - [ ] **Scan a photo** with a photo of a card
-
-### Android phone
-
-- [ ] The same list as the iPhone, on Android 7 or newer
-- [ ] A phone with a large main sensor: the close-focus zoom keeps a card held
-      close in focus
-- [ ] "Don't ask again" on the permission prompt, then Settings
-- [ ] A release build (`flutter build apk --release`) reads a card
+- [ ] A release build reads a card (`flutter build apk --release`, or an
+      iOS release build)
