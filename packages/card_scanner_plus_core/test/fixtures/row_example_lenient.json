@@ -1,0 +1,119 @@
+{
+  "description": "Example card whose number fails the Luhn check: accepted in lenient mode after 5 agreeing frames.",
+  "source": "synthetic",
+  "validation": "lenient",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "4000 1234 5678 9010",
+          "box": [
+            0.0692,
+            0.5214,
+            0.7884,
+            0.0841
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 10/28",
+          "box": [
+            0.3979,
+            0.6623,
+            0.2889,
+            0.0298
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JOHN SMITH",
+          "box": [
+            0.073,
+            0.8,
+            0.2968,
+            0.0557
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "4000 1234 5678 9010",
+          "box": [
+            0.0729,
+            0.5176,
+            0.7972,
+            0.0861
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 10/28",
+          "box": [
+            0.4025,
+            0.6572,
+            0.2856,
+            0.0295
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JOHN SMITH",
+          "box": [
+            0.0728,
+            0.8005,
+            0.3052,
+            0.0547
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "4000 1234 5678 9010",
+          "box": [
+            0.0697,
+            0.5186,
+            0.8069,
+            0.0865
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 10/28",
+          "box": [
+            0.4006,
+            0.6607,
+            0.2847,
+            0.0298
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JOHN SMITH",
+          "box": [
+            0.0682,
+            0.7985,
+            0.3012,
+            0.0553
+          ],
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": "4000123456789010",
+    "brand": "visa",
+    "layout": "row",
+    "expiry": "10/28",
+    "holderName": "JOHN SMITH"
+  }
+}

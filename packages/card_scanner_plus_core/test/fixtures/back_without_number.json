@@ -1,0 +1,177 @@
+{
+  "description": "Card back with a CVV, phone number and account number but no card number: nothing locks.",
+  "source": "synthetic",
+  "validation": "strict",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "AUTHORISED SIGNATURE",
+          "box": [
+            0.0591,
+            0.3015,
+            0.217,
+            0.0203
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "CVV 123",
+          "box": [
+            0.7019,
+            0.3579,
+            0.14,
+            0.0305
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "Customer service: +966 800 000 0000",
+          "box": [
+            0.0586,
+            0.7,
+            0.417,
+            0.0216
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "ACCOUNT 1234 5678 9012",
+          "box": [
+            0.058,
+            0.7626,
+            0.2659,
+            0.0223
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "NOT TRANSFERABLE",
+          "box": [
+            0.0617,
+            0.8177,
+            0.1762,
+            0.0201
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "AUTHORISED SIGNATURE",
+          "box": [
+            0.0622,
+            0.3003,
+            0.2207,
+            0.0203
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "CVV 123",
+          "box": [
+            0.703,
+            0.3608,
+            0.1394,
+            0.0304
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "Customer service: +966 800 000 0000",
+          "box": [
+            0.0629,
+            0.7005,
+            0.4177,
+            0.0222
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "ACCOUNT 1234 5678 9012",
+          "box": [
+            0.0581,
+            0.7615,
+            0.2592,
+            0.0223
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "NOT TRANSFERABLE",
+          "box": [
+            0.0608,
+            0.8229,
+            0.1766,
+            0.0201
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "AUTHORISED SIGNATURE",
+          "box": [
+            0.057,
+            0.2972,
+            0.2169,
+            0.0201
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "CVV 123",
+          "box": [
+            0.7001,
+            0.3624,
+            0.1379,
+            0.0297
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "Customer service: +966 800 000 0000",
+          "box": [
+            0.0571,
+            0.697,
+            0.4176,
+            0.0217
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "ACCOUNT 1234 5678 9012",
+          "box": [
+            0.0583,
+            0.7605,
+            0.2649,
+            0.0217
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "NOT TRANSFERABLE",
+          "box": [
+            0.0598,
+            0.8178,
+            0.1791,
+            0.0198
+          ],
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": null,
+    "expiry": null,
+    "holderName": null
+  }
+}

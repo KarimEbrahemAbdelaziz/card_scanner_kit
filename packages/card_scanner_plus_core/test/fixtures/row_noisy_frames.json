@@ -1,0 +1,229 @@
+{
+  "description": "Visa front over several frames: a wrong digit (fails Luhn), repaired letters, a frame with no number, low confidence.",
+  "source": "synthetic",
+  "validation": "strict",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "EXAMPLE BANK",
+          "box": [
+            0.0576,
+            0.0708,
+            0.3653,
+            0.0607
+          ],
+          "confidence": 0.83
+        },
+        {
+          "text": "4000 0566 5566 5556",
+          "box": [
+            0.0686,
+            0.5171,
+            0.8026,
+            0.0852
+          ],
+          "confidence": 0.84
+        },
+        {
+          "text": "VALID THRU 01/30",
+          "box": [
+            0.4009,
+            0.6597,
+            0.293,
+            0.0303
+          ],
+          "confidence": 0.88
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0724,
+            0.7973,
+            0.2403,
+            0.0548
+          ],
+          "confidence": 0.88
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "EXAMPLE BANK",
+          "box": [
+            0.0574,
+            0.0717,
+            0.353,
+            0.0601
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "4000 0566 5566 5558",
+          "box": [
+            0.0679,
+            0.5182,
+            0.8015,
+            0.085
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 01/30",
+          "box": [
+            0.4019,
+            0.658,
+            0.2858,
+            0.0298
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0723,
+            0.8017,
+            0.2421,
+            0.0539
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "EXAMPLE BANK",
+          "box": [
+            0.0615,
+            0.0698,
+            0.3635,
+            0.0599
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "4OOO 0566 5S66 5556",
+          "box": [
+            0.0676,
+            0.5184,
+            0.7833,
+            0.0844
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 01/30",
+          "box": [
+            0.4012,
+            0.6621,
+            0.2904,
+            0.0297
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0696,
+            0.8017,
+            0.2402,
+            0.0545
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 300,
+      "lines": [
+        {
+          "text": "EXAMPLE BANK",
+          "box": [
+            0.0628,
+            0.0683,
+            0.3655,
+            0.0588
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 01/30",
+          "box": [
+            0.3984,
+            0.6615,
+            0.2931,
+            0.0303
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0723,
+            0.799,
+            0.2375,
+            0.0559
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 400,
+      "lines": [
+        {
+          "text": "EXAMPLE BANK",
+          "box": [
+            0.0623,
+            0.072,
+            0.3669,
+            0.0599
+          ],
+          "confidence": 0.61
+        },
+        {
+          "text": "4000 0566 5566 5556",
+          "box": [
+            0.0724,
+            0.5243,
+            0.796,
+            0.0858
+          ],
+          "confidence": 0.72
+        },
+        {
+          "text": "VALID THRU 01/30",
+          "box": [
+            0.3977,
+            0.6565,
+            0.2894,
+            0.0295
+          ],
+          "confidence": 0.59
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0657,
+            0.7943,
+            0.2362,
+            0.0559
+          ],
+          "confidence": 0.81
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": "4000056655665556",
+    "brand": "visa",
+    "layout": "row",
+    "expiry": "01/30",
+    "holderName": "JANE DOE"
+  }
+}

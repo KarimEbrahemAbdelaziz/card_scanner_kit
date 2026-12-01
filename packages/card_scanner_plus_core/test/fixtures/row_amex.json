@@ -1,0 +1,179 @@
+{
+  "description": "American Express front: 4-6-5 grouping, MEMBER SINCE label without a full date.",
+  "source": "synthetic",
+  "validation": "strict",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "AMERICAN EXPRESS",
+          "box": [
+            0.0582,
+            0.0792,
+            0.4551,
+            0.0491
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "3782 822463 10005",
+          "box": [
+            0.0719,
+            0.5016,
+            0.6675,
+            0.0687
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "MEMBER SINCE 15",
+          "box": [
+            0.0725,
+            0.6385,
+            0.2121,
+            0.0254
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 05/30",
+          "box": [
+            0.4986,
+            0.6427,
+            0.2893,
+            0.0297
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0689,
+            0.7787,
+            0.2352,
+            0.0505
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "AMERICAN EXPRESS",
+          "box": [
+            0.0608,
+            0.0827,
+            0.4395,
+            0.0495
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "3782 822463 10005",
+          "box": [
+            0.0727,
+            0.5027,
+            0.6769,
+            0.0693
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "MEMBER SINCE 15",
+          "box": [
+            0.07,
+            0.6426,
+            0.2073,
+            0.0253
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 05/30",
+          "box": [
+            0.5019,
+            0.6416,
+            0.2892,
+            0.0298
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0692,
+            0.7817,
+            0.236,
+            0.0494
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "AMERICAN EXPRESS",
+          "box": [
+            0.0585,
+            0.0774,
+            0.4396,
+            0.0501
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "3782 822463 10005",
+          "box": [
+            0.0729,
+            0.5023,
+            0.6933,
+            0.0693
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "MEMBER SINCE 15",
+          "box": [
+            0.0676,
+            0.64,
+            0.2118,
+            0.0249
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 05/30",
+          "box": [
+            0.4995,
+            0.6407,
+            0.29,
+            0.0303
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.071,
+            0.7777,
+            0.2433,
+            0.0496
+          ],
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": "378282246310005",
+    "brand": "amex",
+    "layout": "row",
+    "expiry": "05/30",
+    "holderName": "JANE DOE"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "description": "UnionPay front: number in two rows of two groups.",
+  "source": "synthetic",
+  "validation": "strict",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "UnionPay",
+          "box": [
+            0.7199,
+            0.0784,
+            0.198,
+            0.0509
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "6200 0000",
+          "box": [
+            0.0688,
+            0.4471,
+            0.378,
+            0.0806
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "0000 0005",
+          "box": [
+            0.0685,
+            0.566,
+            0.3844,
+            0.0791
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 03/31",
+          "box": [
+            0.499,
+            0.6995,
+            0.2901,
+            0.0296
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "LI WEI",
+          "box": [
+            0.0714,
+            0.8,
+            0.1779,
+            0.0509
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "UnionPay",
+          "box": [
+            0.7219,
+            0.0784,
+            0.1978,
+            0.0505
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "6200 0000",
+          "box": [
+            0.0727,
+            0.45,
+            0.3733,
+            0.0791
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "0000 0005",
+          "box": [
+            0.071,
+            0.5677,
+            0.3727,
+            0.0797
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 03/31",
+          "box": [
+            0.5028,
+            0.6979,
+            0.2828,
+            0.0295
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "LI WEI",
+          "box": [
+            0.0724,
+            0.8023,
+            0.1817,
+            0.051
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "UnionPay",
+          "box": [
+            0.719,
+            0.0781,
+            0.2035,
+            0.0505
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "6200 0000",
+          "box": [
+            0.071,
+            0.4493,
+            0.3761,
+            0.0795
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "0000 0005",
+          "box": [
+            0.067,
+            0.5637,
+            0.3758,
+            0.0815
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 03/31",
+          "box": [
+            0.5028,
+            0.6982,
+            0.2863,
+            0.0304
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "LI WEI",
+          "box": [
+            0.0696,
+            0.7973,
+            0.1798,
+            0.0497
+          ],
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": "6200000000000005",
+    "brand": "unionpay",
+    "layout": "grid",
+    "expiry": "03/31",
+    "holderName": "LI WEI"
+  }
+}

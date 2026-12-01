@@ -1,0 +1,119 @@
+{
+  "description": "Printed virtual card: unspaced 16-digit number and an MMYY date right after EXP.",
+  "source": "synthetic",
+  "validation": "strict",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "4000056655665556",
+          "box": [
+            0.07,
+            0.4979,
+            0.5551,
+            0.0601
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "EXP 1029",
+          "box": [
+            0.0677,
+            0.6199,
+            0.162,
+            0.0357
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0678,
+            0.7227,
+            0.212,
+            0.045
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "4000056655665556",
+          "box": [
+            0.0726,
+            0.4993,
+            0.5691,
+            0.0603
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "EXP 1029",
+          "box": [
+            0.068,
+            0.6217,
+            0.1582,
+            0.0349
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.072,
+            0.7181,
+            0.2057,
+            0.0448
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "4000056655665556",
+          "box": [
+            0.0693,
+            0.4977,
+            0.5543,
+            0.0605
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "EXP 1029",
+          "box": [
+            0.0672,
+            0.6204,
+            0.1616,
+            0.0344
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JANE DOE",
+          "box": [
+            0.0677,
+            0.7206,
+            0.2084,
+            0.0452
+          ],
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": "4000056655665556",
+    "brand": "visa",
+    "layout": "row",
+    "expiry": "10/29",
+    "holderName": "JANE DOE"
+  }
+}

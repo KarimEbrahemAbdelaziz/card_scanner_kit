@@ -1,0 +1,117 @@
+{
+  "description": "Same example card in strict mode: the number is rejected, the other fields still lock.",
+  "source": "synthetic",
+  "validation": "strict",
+  "frames": [
+    {
+      "timestampMs": 0,
+      "lines": [
+        {
+          "text": "4000 1234 5678 9010",
+          "box": [
+            0.0671,
+            0.519,
+            0.8037,
+            0.0839
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 10/28",
+          "box": [
+            0.3982,
+            0.6618,
+            0.2886,
+            0.0295
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JOHN SMITH",
+          "box": [
+            0.0694,
+            0.8003,
+            0.3017,
+            0.0541
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 100,
+      "lines": [
+        {
+          "text": "4000 1234 5678 9010",
+          "box": [
+            0.0712,
+            0.5195,
+            0.7911,
+            0.0843
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 10/28",
+          "box": [
+            0.3989,
+            0.6604,
+            0.2864,
+            0.0299
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JOHN SMITH",
+          "box": [
+            0.073,
+            0.7992,
+            0.2964,
+            0.0555
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "timestampMs": 200,
+      "lines": [
+        {
+          "text": "4000 1234 5678 9010",
+          "box": [
+            0.067,
+            0.5224,
+            0.7956,
+            0.0861
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "VALID THRU 10/28",
+          "box": [
+            0.4023,
+            0.6598,
+            0.2841,
+            0.0294
+          ],
+          "confidence": 0.95
+        },
+        {
+          "text": "JOHN SMITH",
+          "box": [
+            0.0708,
+            0.8025,
+            0.2951,
+            0.0553
+          ],
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "number": null,
+    "expiry": "10/28",
+    "holderName": "JOHN SMITH"
+  }
+}
