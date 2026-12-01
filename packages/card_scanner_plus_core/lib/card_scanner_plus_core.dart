@@ -29,3 +29,7 @@ export 'src/ocr/ocr_line.dart';
 export 'src/parser/card_text_parser.dart';
 export 'src/parser/field_read.dart';
 export 'src/parser/parse_context.dart';
+export 'src/voting/card_scan_aggregator.dart';
+export 'src/voting/field_voter.dart';
+export 'src/voting/scan_policy.dart';
+export 'src/voting/scan_progress.dart';
