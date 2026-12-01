@@ -8,8 +8,11 @@ The repository lives at
 ## How a release flows
 
 1. **CI** ([ci.yml](../.github/workflows/ci.yml)) checks every push to `main`
-   and every pull request: format, analysis, all Dart tests and goldens on
-   macOS, the Android build with the Kotlin tests, and the iOS build.
+   and every pull request: format, analysis and all Dart tests on Ubuntu, the
+   Android build with the Kotlin tests on Ubuntu, and the golden comparisons
+   and the iOS build on macOS. GitHub's macOS runners are sometimes
+   short of capacity; when a macOS job is cancelled with "not acquired by
+   Runner", re-run it.
 2. **A version tag** (`v1.0.0`, `v1.1.0`, …) deploys the documentation site
    and API reference to GitHub Pages
    ([pages.yml](../.github/workflows/pages.yml)). The `github-pages`
