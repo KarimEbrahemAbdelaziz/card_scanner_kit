@@ -1,0 +1,37 @@
+name: card_scanner_plus
+description: >-
+  On-device payment card scanning for Flutter: card number (single-row,
+  single-column and 2×2 layouts), expiry date, cardholder name and brand.
+  iOS 15.1+ and Android 7.0+.
+version: 0.1.0-dev
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  card_scanner_plus_android:
+    path: ../card_scanner_plus_android
+  card_scanner_plus_core:
+    path: ../card_scanner_plus_core
+  card_scanner_plus_ios:
+    path: ../card_scanner_plus_ios
+  card_scanner_plus_platform_interface:
+    path: ../card_scanner_plus_platform_interface
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        default_package: card_scanner_plus_android
+      ios:
+        default_package: card_scanner_plus_ios
