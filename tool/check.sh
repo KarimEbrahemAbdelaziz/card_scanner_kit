@@ -83,15 +83,17 @@ ok "no analyzer issues"
 
 # ---------------------------------------------------------------------------
 step "Tests"
+# The compact reporter redraws one line on a terminal but floods logs.
+if [[ -t 1 ]]; then reporter=compact; else reporter=failures-only; fi
 for pkg in packages/* example; do
   if [[ ! -d "$pkg/test" ]]; then
     note "$pkg: no tests yet"
     continue
   fi
   if grep -qE '^[[:space:]]+sdk:[[:space:]]+flutter' "$pkg/pubspec.yaml"; then
-    (cd "$pkg" && flutter test --no-pub --reporter=compact)
+    (cd "$pkg" && flutter test --no-pub --reporter="$reporter")
   else
-    (cd "$pkg" && dart test --reporter=compact)
+    (cd "$pkg" && dart test --reporter="$reporter")
   fi
   ok "$pkg"
 done
