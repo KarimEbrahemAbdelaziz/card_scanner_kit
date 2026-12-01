@@ -1,0 +1,59 @@
+name: Bug report
+description: Something doesn't work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Never post real card numbers, names or photos of real cards.** Use the example app's sample cards, or blur the card.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code sample or the example app screen, and the steps.
+      render: dart
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [iOS, Android, Both]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version
+      placeholder: iPhone 15, iOS 27.1 / Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: card_scanner_kit version and `flutter --version`
+    validations:
+      required: true
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Card number layout (if relevant)
+      options: [Not relevant, Single row, Single column, 2 x 2, Other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Without card data. The library masks numbers in its own logs.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no real card numbers, names or card photos.
+          required: true
