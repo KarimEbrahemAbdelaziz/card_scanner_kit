@@ -1,18 +1,23 @@
 /// On-device payment card scanning for Flutter.
 ///
-/// This is the only package an app depends on. It will expose three
-/// integration levels:
-///
-/// 1. `CardScanner.scan(context)`: a ready-made full-screen scanner.
-/// 2. `CardScannerView` + `CardScannerController`: the scanner inside your
-///    own screen, with a custom overlay.
-/// 3. `CardScanner.scanImage(bytes)`: still-image scanning with no UI.
-///
-/// The widgets and controller land in milestone 4 (see
-/// `docs/ARCHITECTURE.md`). `ScanSession`, the frame-to-card pipeline they
-/// build on, is available now.
+/// This is the only package an app depends on. `CardScannerController` runs
+/// a scan: camera permission, the camera session, frame voting and
+/// completion. The widgets built on it follow.
 library;
 
 export 'package:card_scanner_plus_core/card_scanner_plus_core.dart';
+export 'package:card_scanner_plus_platform_interface/card_scanner_plus_platform_interface.dart'
+    show
+        CameraResolution,
+        NormalizedBox,
+        RecognitionMode,
+        RecognizedTextFrame,
+        RecognizedTextLine,
+        ScannerPreview;
 
+export 'src/application/card_scan_error.dart';
+export 'src/application/card_scan_options.dart';
+export 'src/application/card_scan_outcome.dart';
+export 'src/application/card_scan_state.dart';
+export 'src/application/card_scanner_controller.dart';
 export 'src/application/scan_session.dart';

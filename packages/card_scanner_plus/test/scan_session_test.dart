@@ -1,5 +1,4 @@
 import 'package:card_scanner_plus/card_scanner_plus.dart';
-import 'package:card_scanner_plus_platform_interface/card_scanner_plus_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 RecognizedTextLine _line(
