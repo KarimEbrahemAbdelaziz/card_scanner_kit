@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:card_scanner_plus/card_scanner_plus.dart';
+import 'package:card_scanner_plus_example/photo/sample_card.dart';
+import 'package:card_scanner_plus_example/photo/sample_card_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -61,6 +63,18 @@ void main() {
     expect(card.number.digits, '378282246310005');
     expect(card.brand, CardBrand.amex);
     expect(card.holderName, 'JOHN SMITH');
+  });
+
+  group('the example app\'s sample cards', () {
+    for (final sample in SampleCard.all) {
+      testWidgets('reads ${sample.title}', (tester) async {
+        final card = await scan(await SampleCardPainter.render(sample));
+        expect(card.number.digits, sample.digits);
+        expect(card.layout, sample.layout);
+        expect(card.expiry, CardExpiry.tryParse(sample.expiry));
+        expect(card.holderName, sample.holderName);
+      });
+    }
   });
 
   testWidgets('reports a photo without a card', (tester) async {
