@@ -35,8 +35,8 @@ live card reading needs a phone. Never record or commit real card numbers.
 
 | Phone | Result |
 |---|---|
-| iPhone (iOS 27) | Live scans of a single-row card and a boxed single-column Mada card (milestone 3); the 0.1.0 example app |
-| Android phone | Tested by the maintainer with the 0.1.0 example app: working |
+| iPhone (iOS 27) | Live scans of a single-row card and a boxed single-column Mada card; the example app |
+| Android phone | Tested by the maintainer with the example app: working |
 
 Repeat this list before each release, on both platforms:
 

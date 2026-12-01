@@ -1,13 +1,11 @@
 name: Docs site
 
+# The site documents released versions: every version tag (v1.0.0, v1.1.0,
+# …) deploys it. Run it by hand from the Actions tab to redeploy.
 on:
   push:
-    branches: [main]
-    paths:
-      - website/**
-      - packages/card_scanner_kit/lib/**
-      - packages/card_scanner_kit/README.md
-      - .github/workflows/pages.yml
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:

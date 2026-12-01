@@ -470,9 +470,8 @@ Android APK.
 
 ## 11. Milestones
 
-All done. `v0.1.0` was the internal release; `v1.0.0` is the first public
-release, renamed from `card_scanner_plus` (taken on pub.dev) to
-`card_scanner_kit`.
+All done. `v1.0.0` is the first public release, renamed from
+`card_scanner_plus` (taken on pub.dev) to `card_scanner_kit`.
 
 | # | Milestone | Done when | Status |
 |---|---|---|---|
@@ -483,7 +482,7 @@ release, renamed from `card_scanner_plus` (taken on pub.dev) to
 | 4 | Controller, view, page, theme, strings | Widget and golden tests pass | Done |
 | 5 | Android camera and recognition | Photo scans of both layouts pass on the emulator | Done |
 | 6 | Full example app | Runs on the iPhone and the emulator | Done |
-| 7 | Hardening, docs, `v0.1.0` tag | Acceptance checks pass ([ACCEPTANCE.md](ACCEPTANCE.md)) | Done |
+| 7 | Hardening, docs, `v1.0.0` tag | Acceptance checks pass ([ACCEPTANCE.md](ACCEPTANCE.md)) | Done |
 
 ## 12. Known toolchain notes
 

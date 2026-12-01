@@ -60,39 +60,6 @@
 flutter pub add card_scanner_kit
 ```
 
-<details>
-<summary>Before the packages are on pub.dev: depend on GitHub</summary>
-
-The packages refer to each other by version, so a git dependency needs
-overrides for the four implementation packages:
-
-```yaml
-dependencies:
-  card_scanner_kit:
-    git:
-      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
-      path: packages/card_scanner_kit
-
-dependency_overrides:
-  card_scanner_kit_core:
-    git:
-      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
-      path: packages/card_scanner_kit_core
-  card_scanner_kit_platform_interface:
-    git:
-      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
-      path: packages/card_scanner_kit_platform_interface
-  card_scanner_kit_ios:
-    git:
-      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
-      path: packages/card_scanner_kit_ios
-  card_scanner_kit_android:
-    git:
-      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
-      path: packages/card_scanner_kit_android
-```
-
-</details>
 
 ### iOS
 

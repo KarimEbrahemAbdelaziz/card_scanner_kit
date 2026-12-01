@@ -1,88 +1,72 @@
-# Publishing
+# Releasing
 
-How to put the repository on GitHub and the packages on pub.dev. Everything
-in the repository is already prepared; these are the steps that need your
-accounts.
+The repository lives at
+<https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit>, the packages on
+[pub.dev](https://pub.dev/packages/card_scanner_kit), and the documentation at
+<https://karimebrahemabdelaziz.github.io/card_scanner_kit/>.
 
-## 1. GitHub
+## How a release flows
 
-1. Create the repository `KarimEbrahemAbdelaziz/card_scanner_kit` (public,
-   without a README, license or .gitignore, since they exist here).
-2. Push:
+1. **CI** ([ci.yml](../.github/workflows/ci.yml)) checks every push to `main`
+   and every pull request: format, analysis, all Dart tests and goldens on
+   macOS, the Android build with the Kotlin tests, and the iOS build.
+2. **A version tag** (`v1.0.0`, `v1.1.0`, …) deploys the documentation site
+   and API reference to GitHub Pages
+   ([pages.yml](../.github/workflows/pages.yml)). The `github-pages`
+   environment allows deployments from `v*` tags. To redeploy without a new
+   tag, run **Docs site** from the Actions tab.
+3. **pub.dev** gets each changed package, published from the tagged commit.
+
+## Releasing a new version
+
+1. Make the changes and add an entry to the CHANGELOG of each changed
+   package.
+2. Bump the versions following [semantic versioning](https://semver.org/).
+   Raise a sibling constraint (for example `card_scanner_kit_core: ^1.1.0`)
+   when a package needs the newer sibling.
+3. Check everything, including a dry run of each package to publish:
 
    ```sh
-   git remote add origin https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit.git
-   git push -u origin main
-   git push origin v1.0.0
+   tool/check.sh --ios-tests --android-tests
+   (cd packages/card_scanner_kit_core && flutter pub publish --dry-run)
    ```
 
-3. **Pages:** Settings → Pages → Source: **GitHub Actions**. The
-   [Docs site](../.github/workflows/pages.yml) workflow then publishes the
-   website and the API reference to
-   <https://karimebrahemabdelaziz.github.io/card_scanner_kit/> on every push to
-   `main` that touches them (or run it by hand from the Actions tab).
-4. **Security:** Settings → Security → enable **Private vulnerability
-   reporting** (the [security policy](../SECURITY.md) links to it).
-5. **About:** add the website URL and topics such as `flutter`,
-   `flutter-plugin`, `card-scanner`, `ocr`, `credit-card`, `mada`.
-6. Optional: protect `main` and require the **CI** checks.
+4. Commit, tag and push. The tag deploys the website:
 
-The example app's Xcode project contains your Apple team ID
-(`DEVELOPMENT_TEAM` in `example/ios/Runner.xcodeproj/project.pbxproj`). It
-isn't secret, but if you'd rather not publish it, clear it and let each
-contributor pick a team in Xcode.
+   ```sh
+   git tag -a v1.1.0 -m "card_scanner_kit 1.1.0"
+   git push origin main v1.1.0
+   ```
 
-## 2. pub.dev
+5. Publish the changed packages, dependencies first:
 
-### Before the first upload
+   ```sh
+   (cd packages/card_scanner_kit_core && flutter pub publish)
+   (cd packages/card_scanner_kit_platform_interface && flutter pub publish)
+   (cd packages/card_scanner_kit_ios && flutter pub publish)
+   (cd packages/card_scanner_kit_android && flutter pub publish)
+   (cd packages/card_scanner_kit && flutter pub publish)
+   ```
 
-- `dart pub login` with the Google account that should own the packages.
-- Optional but recommended: create a
-  [verified publisher](https://dart.dev/tools/pub/verified-publishers) for a
-  domain you own, and transfer the packages to it after uploading.
-- Run every check and a dry run of each package from a clean `main`:
+   pub.dev only accepts a package whose dependencies are already published,
+   so keep this order. A published version can be retracted within 7 days,
+   but never deleted or reused.
 
-  ```sh
-  tool/check.sh --ios-tests --android-tests
-  for p in core platform_interface ios android; do
-    (cd packages/card_scanner_kit_$p && flutter pub publish --dry-run)
-  done
-  (cd packages/card_scanner_kit && flutter pub publish --dry-run)
-  ```
-
-  Each dry run should report no warnings.
-
-### Upload order
-
-The packages depend on each other by version, and pub.dev only accepts a
-package whose dependencies are already published. Publish in this order:
-
-```sh
-(cd packages/card_scanner_kit_core && flutter pub publish)
-(cd packages/card_scanner_kit_platform_interface && flutter pub publish)
-(cd packages/card_scanner_kit_ios && flutter pub publish)
-(cd packages/card_scanner_kit_android && flutter pub publish)
-(cd packages/card_scanner_kit && flutter pub publish)
-```
-
-Publishing can't be undone: a version can be retracted within 7 days, but
-never deleted or reused.
-
-### After the first upload
-
-- The pub.dev badge in the README starts working.
-- The "Before the packages are on pub.dev" sections in the README and on the
-  website can be removed.
-
-## 3. Later releases
-
-1. Update the code and each changed package's CHANGELOG.
-2. Bump versions following [semantic versioning](https://semver.org/). Bump
-   a dependency constraint (for example `card_scanner_kit_core: ^1.1.0`) when a
-   package needs a newer sibling.
-3. Run the checks in section 2, publish the changed packages in the same
-   order, then tag the release (`git tag -a v1.1.0`) and push the tag.
-
-A change to the platform channel contract ([PROTOCOL.md](../packages/card_scanner_kit_platform_interface/PROTOCOL.md))
+A change to the platform channel contract
+([PROTOCOL.md](../packages/card_scanner_kit_platform_interface/PROTOCOL.md))
 needs new releases of the platform interface and both implementations
 together.
+
+## Repository settings
+
+- **Pages:** source **GitHub Actions**; the `github-pages` environment allows
+  the default branch and `v*` tags.
+- **Security:** enable **Private vulnerability reporting** (Settings →
+  Security), which the [security policy](../SECURITY.md) links to.
+- **Optional:** a [verified publisher](https://dart.dev/tools/pub/verified-publishers)
+  on pub.dev, and branch protection on `main` requiring the CI checks.
+
+The example app's Xcode project contains the maintainer's Apple team ID
+(`DEVELOPMENT_TEAM` in `example/ios/Runner.xcodeproj/project.pbxproj`).
+Contributors pick their own team in Xcode when they run the example on a
+device.
