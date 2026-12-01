@@ -2,9 +2,9 @@
 
 Showcase and device-testing app for `card_scanner_plus`.
 
-> Status: milestone 4. The library's full-screen scanner, and a live scanner
-> with debug tools built on `CardScannerController` and `CardScannerView`.
-> The full showcase arrives in milestone 6.
+> Status: milestone 5. The library's full-screen scanner, and a live scanner
+> with debug tools built on `CardScannerController` and `CardScannerView`, on
+> iOS and Android. The full showcase arrives in milestone 6.
 
 ## Run on an iPhone
 
@@ -48,11 +48,35 @@ count.
 
 Card data is never saved or logged.
 
+## Run on Android
+
+```sh
+cd example
+flutter run -d emulator-5554     # or a phone; Android 7.0+
+```
+
+The emulator's back camera shows a virtual room, so live scanning can't read
+a card there; scan photos instead (see below), or use a phone.
+
 ## Tests
 
 ```sh
 flutter test   # widget tests drive both flows with FakeCardScannerPlatform
 ```
+
+Integration tests run the real plugin on a device, emulator or simulator:
+
+| Test | What it checks |
+|---|---|
+| `integration_test/photo_scan_test.dart` | Generated card photos (row, boxed column, 2×2, Amex) are read through ML Kit or Vision; a photo without a card and bytes that aren't an image fail correctly |
+| `integration_test/camera_session_test.dart` | A live session starts, frames arrive upright at most 10 per second, pause and resume work, and it stops. Skips without camera access |
+
+```sh
+flutter test integration_test/photo_scan_test.dart -d <device>
+```
+
+For the camera test, grant camera access between an install and the run (see
+the [Android package README](../packages/card_scanner_plus_android/README.md#tests)).
 
 ## Planned screens (milestone 6)
 
