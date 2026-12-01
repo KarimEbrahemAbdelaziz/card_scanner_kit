@@ -2,8 +2,11 @@
 # Runs every quality gate for the workspace: toolchain, dependencies, iOS
 # deployment target, formatting, analysis, tests and native builds.
 #
-# Usage: tool/check.sh [--no-build]
+# Usage: tool/check.sh [--no-build] [--ios-tests]
 #   --no-build   skip the iOS and Android example builds (fast inner loop)
+#   --ios-tests  also run the native XCTests on an iPhone simulator (macOS
+#                only). Uses IOS_SIMULATOR (a UDID) if set, else a booted
+#                iPhone, else an iPhone on the newest runtime.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,12 +14,14 @@ cd "$ROOT"
 
 IOS_TARGET="15.1"
 BUILD=1
+IOS_TESTS=0
 
 for arg in "$@"; do
   case "$arg" in
     --no-build) BUILD=0 ;;
+    --ios-tests) IOS_TESTS=1 ;;
     -h | --help)
-      sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -124,6 +129,35 @@ if [[ "$BUILD" == 1 ]]; then
 else
   step "Native builds"
   note "skipped (--no-build)"
+fi
+
+# ---------------------------------------------------------------------------
+if [[ "$IOS_TESTS" == 1 ]]; then
+  step "Native iOS tests (XCTest)"
+  if [[ "$(uname -s)" != "Darwin" ]]; then
+    note "skipped: requires macOS"
+  else
+    simulator="${IOS_SIMULATOR:-$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+runtimes = json.load(sys.stdin)["devices"]
+phones = [(runtime, device) for runtime, devices in runtimes.items()
+          for device in devices if device["name"].startswith("iPhone")]
+booted = [d for _, d in phones if d["state"] == "Booted"]
+newest = sorted(phones, key=lambda p: [int(x) for x in p[0].split("iOS-")[-1].split("-")])
+print((booted or [d for _, d in newest[::-1]] or [{"udid": ""}])[0]["udid"])
+')}"
+    [[ -n "$simulator" ]] || fail "No iPhone simulator found (set IOS_SIMULATOR to a UDID)"
+    (cd example && flutter build ios --config-only --simulator >/dev/null)
+    log="$(mktemp -t card_scanner_xctest)"
+    if (cd example && xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
+      -destination "platform=iOS Simulator,id=$simulator" \
+      -only-testing:RunnerTests >"$log" 2>&1); then
+      ok "$(grep -cE "Test case .* passed" "$log") XCTests passed on simulator $simulator"
+    else
+      grep -E "Test case .* failed|error:" "$log" >&2 || tail -20 "$log" >&2
+      fail "XCTests failed (full log: $log)"
+    fi
+  fi
 fi
 
 printf '\n%sAll checks passed.%s\n' "$BOLD_GREEN" "$RESET"
