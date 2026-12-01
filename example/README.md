@@ -22,9 +22,13 @@ Tap **Scan a card** and fit the card inside the frame. Each field locks once
 enough frames agree (number 3, expiry 3, name 5), then the result sheet shows
 the card. The number is masked unless you choose to reveal it.
 
+Scanning shows only the camera and the card guide. The debug overlays below
+are off until you switch them on in the bottom panel.
+
 | Control | What it does |
 |---|---|
 | Torch (top right) | Turns the torch on or off |
+| **Fields** | Highlights what the parser picked in the latest frame: cyan for the number groups, amber for the expiry, violet for the name |
 | **Lines** | Outlines every line Vision recognized |
 | **Text** | Prints the recognized text above each line, to see misreads such as `14464` for a boxed `4464` |
 | **Digits** | Shows the number unmasked while scanning |
@@ -33,9 +37,8 @@ the card. The number is masked unless you choose to reveal it.
 | **Lenient** | Accepts numbers that fail the Luhn check but have an exact grouping (5 agreeing frames) |
 | **Reset** | Forgets the votes so far |
 
-The coloured boxes show what the parser picked in the latest frame: cyan for
-the number groups, amber for the expiry, violet for the name. The footer
-shows frames per second, recognition time per frame and the line count.
+The footer shows frames per second, recognition time per frame and the line
+count.
 
 Card data is never saved or logged.
 

@@ -3,16 +3,22 @@ import 'package:flutter/material.dart';
 
 import 'field_tile.dart';
 
-/// Debug switches for the live scan page.
+/// Debug switches for the live scan page. Every overlay is off by default,
+/// so scanning shows only the camera and the card guide.
 final class ScanOptions {
   const ScanOptions({
-    this.showLines = true,
+    this.showFields = false,
+    this.showLines = false,
     this.showText = false,
     this.revealDigits = false,
     this.fullFrame = false,
     this.portraitCard = false,
     this.validation = CardValidation.strict,
   });
+
+  /// Highlight what the parser picked in the latest frame: the number
+  /// groups, the expiry and the name.
+  final bool showFields;
 
   /// Outline every recognized line.
   final bool showLines;
@@ -32,6 +38,7 @@ final class ScanOptions {
   final CardValidation validation;
 
   ScanOptions copyWith({
+    bool? showFields,
     bool? showLines,
     bool? showText,
     bool? revealDigits,
@@ -39,6 +46,7 @@ final class ScanOptions {
     bool? portraitCard,
     CardValidation? validation,
   }) => ScanOptions(
+    showFields: showFields ?? this.showFields,
     showLines: showLines ?? this.showLines,
     showText: showText ?? this.showText,
     revealDigits: revealDigits ?? this.revealDigits,
@@ -156,6 +164,12 @@ class ScanPanel extends StatelessWidget {
                 child: Row(
                   spacing: 8,
                   children: [
+                    FilterChip(
+                      label: const Text('Fields'),
+                      selected: options.showFields,
+                      onSelected: (value) =>
+                          onOptionsChanged(options.copyWith(showFields: value)),
+                    ),
                     FilterChip(
                       label: const Text('Lines'),
                       selected: options.showLines,

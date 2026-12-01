@@ -62,6 +62,7 @@ class ScannerStage extends StatelessWidget {
                       accent: theme.colorScheme.primary,
                       locked: progress.number.isLocked,
                       step: step,
+                      showFields: options.showFields,
                       showLines: options.showLines,
                       showText: options.showText,
                     ),

@@ -1,4 +1,5 @@
 import 'package:card_scanner_plus_example/live_scan/live_scan_page.dart';
+import 'package:card_scanner_plus_example/live_scan/scan_overlay_painter.dart';
 import 'package:card_scanner_plus_platform_interface/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -98,6 +99,34 @@ void main() {
     await tester.pump();
     expect(find.text('•••• •••• •••• 4242'), findsOneWidget);
     expect(find.text('Hold still…'), findsOneWidget);
+  });
+
+  testWidgets('hides the debug boxes until they are switched on', (
+    tester,
+  ) async {
+    ScanOverlayPainter overlay() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<ScanOverlayPainter>()
+        .single;
+
+    await pumpPage(tester);
+    fake.emitLines(_front);
+    await tester.pump();
+    await tester.pump();
+    expect(overlay().step?.result.number, isNotNull);
+    expect(overlay().showFields, isFalse);
+    expect(overlay().showLines, isFalse);
+    expect(overlay().showText, isFalse);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Fields'));
+    await tester.pump();
+    expect(overlay().showFields, isTrue);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Text'));
+    await tester.pump();
+    expect(overlay().showText, isTrue);
+    expect(overlay().showLines, isTrue, reason: 'text needs the line outlines');
   });
 
   testWidgets('explains a permanently denied permission', (tester) async {

@@ -164,7 +164,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - [x] **0. Scaffold:** workspace, code checks, license, READMEs, check script, example shell
 - [x] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
 - [x] **2. Platform interface:** channel protocol, message types and a fake native layer for tests
-- [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (on-device acceptance pending)
+- [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (verified on an iPhone)
 - [ ] **4. App-facing API:** controller, view, full-screen page, theme, strings
 - [ ] **5. Android:** CameraX, Flutter texture, ML Kit recognition
 - [ ] **6. Example app:** full showcase UI, debug scanner, sample cards

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'preview_geometry.dart';
 
-/// Paints the card guide, and optionally what the recognizer and the parser
-/// found in the latest frame.
+/// Paints the card guide and, for debugging, what the recognizer and the
+/// parser found in the latest frame.
 class ScanOverlayPainter extends CustomPainter {
   ScanOverlayPainter({
     required this.geometry,
@@ -12,6 +12,7 @@ class ScanOverlayPainter extends CustomPainter {
     required this.accent,
     required this.locked,
     this.step,
+    this.showFields = false,
     this.showLines = false,
     this.showText = false,
   });
@@ -24,6 +25,11 @@ class ScanOverlayPainter extends CustomPainter {
   final bool locked;
 
   final ScanStep? step;
+
+  /// Highlight the number groups, expiry and name the parser picked.
+  final bool showFields;
+
+  /// Outline every recognized line.
   final bool showLines;
   final bool showText;
 
@@ -49,9 +55,11 @@ class ScanOverlayPainter extends CustomPainter {
     final step = this.step;
     if (step != null) {
       if (showLines) _paintLines(canvas, step);
-      _paintField(canvas, step.result.number?.boxes, _numberColor);
-      _paintField(canvas, step.result.expiry?.boxes, _expiryColor);
-      _paintField(canvas, step.result.holderName?.boxes, _nameColor);
+      if (showFields) {
+        _paintField(canvas, step.result.number?.boxes, _numberColor);
+        _paintField(canvas, step.result.expiry?.boxes, _expiryColor);
+        _paintField(canvas, step.result.holderName?.boxes, _nameColor);
+      }
     }
 
     canvas.drawRRect(
@@ -155,6 +163,7 @@ class ScanOverlayPainter extends CustomPainter {
       oldDelegate.guide != guide ||
       oldDelegate.locked != locked ||
       oldDelegate.accent != accent ||
+      oldDelegate.showFields != showFields ||
       oldDelegate.showLines != showLines ||
       oldDelegate.showText != showText ||
       oldDelegate.geometry.image != geometry.image;
