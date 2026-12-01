@@ -35,9 +35,9 @@ card_scanner_plus_core   card_scanner_plus_platform_interface
 - **`card_scanner_plus_core`** is pure Dart with no Flutter. It holds the models,
   number-layout assembly, validation, brand registry, expiry, name and voting.
 - **`card_scanner_plus_platform_interface`** holds `CardScannerPlatform`
-  (a `PlatformInterface`), the Pigeon-generated messages, and the default
-  implementation over those messages. It does **not** depend on core: native
-  code reports text, not cards.
+  (a `PlatformInterface`), hand-written message classes, the default
+  `MethodChannelCardScanner`, and `FakeCardScannerPlatform` for tests. It does
+  **not** depend on core: native code reports text, not cards.
 - **`card_scanner_plus_ios` / `_android`** run the camera, the preview texture
   and text recognition.
 - **`card_scanner_plus`** is the app-facing package: the `CardScanner` entry
@@ -96,21 +96,35 @@ const CardTextParser().parse(lines);                     // from core
 - `ScanPolicy`: decides when a scan is complete.
 - `CardScannerPlatform.instance`: swap in a fake for tests.
 
-## 4. Native ↔ Dart contract (Pigeon, Swift + Kotlin)
+## 4. Native ↔ Dart contract (plain channels, Swift + Kotlin)
+
+No code generator: v1 uses a plain `MethodChannel` and `EventChannel` with
+`StandardMessageCodec` and hand-written Dart message classes (decided at
+milestone 2 instead of Pigeon). The full wire contract, written for the Swift
+and Kotlin implementers, is
+[`packages/card_scanner_plus_platform_interface/PROTOCOL.md`](../packages/card_scanner_plus_platform_interface/PROTOCOL.md).
+Contract tests pin the Dart side to it.
 
 ```
-@HostApi
-  checkPermission() / requestPermission() → PermissionStatus
-  start(ScanConfig) → PreviewInfo { textureId, width, height, rotation }
-  stop(), setPaused(bool), setTorch(bool), setRegionOfInterest(Rect)
-  recognizeImage(Uint8List) → List<OcrLine>
+method channel  dev.cardscannerplus/scanner
+  checkPermission() / requestPermission() → permission name
+  openAppSettings() → bool
+  start(config) → { textureId, width, height, quarterTurns, hasTorch }
+  stop(), setPaused({paused}), setTorch({enabled}), setRegionOfInterest({region})
+  recognizeImage({bytes}) → frame
 
-@EventChannelApi
-  ocrFrames() → OcrFrame { lines: [{ text, box, confidence }], imageSize, timestampMs }
+event channel   dev.cardscannerplus/scanner/events
+  { type: frame, frame: { lines: [{ text, box, confidence? }], imageWidth, imageHeight, timestampMs, recognitionMs? } }
+  { type: interrupted, reason } · { type: resumed } · { type: error, code, message }
 ```
 
-Boxes are normalized (0–1) and rotated so the frame is upright. The layout
-logic depends on this. Camera frames never cross the channel; only text does.
+- Boxes are `[left, top, width, height]`, normalized (0–1) to the whole
+  upright image with a top-left origin. The layout logic depends on this.
+- The frame JSON is also the core fixture format, so recordings replay
+  through the fake platform unchanged.
+- Failures are `PlatformException`s whose codes map to `ScannerErrorCode`.
+  Session failures arrive as `ScannerErrorEvent`s, not stream errors.
+- Camera frames never cross the channel; only text does.
 
 ## 5. iOS (AVFoundation + Vision)
 
@@ -310,7 +324,7 @@ Implemented in `HolderNameExtractor`.
 | Level | What |
 |---|---|
 | Core unit tests | Synthetic recorded OCR samples per layout (`test/fixtures`, replayed through parser, voting and policy), box-border artifacts, distractors (phone numbers, small codes, CVV), wrapped labels, strict vs lenient validation |
-| Contract | Platform interface against the Pigeon messages |
+| Contract | `MethodChannelCardScanner` against mocked channels: every method's arguments and results, every event type, every error code (`PROTOCOL.md`) |
 | Controller and widgets | `FakeCardScannerPlatform` replays recorded frames; golden tests of the overlay |
 | Native | XCTest runs Vision on generated card images; Android unit tests for the mapping |
 | Device | Manual acceptance on a physical iPhone; Android tested manually later |
@@ -325,7 +339,7 @@ Android APK.
 |---|---|---|
 | 0 | Workspace, code checks, LICENSE, READMEs, check script, example shell | `tool/check.sh` passes |
 | 1 | Core: parsers, the three layouts, box-border cleanup, expiry labels, names, Mada, voting | All recorded samples pass |
-| 2 | Platform interface, Pigeon contract, fake | Contract tests pass |
+| 2 | Platform interface, channel protocol, fake | Contract tests pass |
 | 3 | iOS camera and recognition, plus a minimal example | Live scan of both layouts on an iPhone |
 | 4 | Controller, view, page, theme, strings | Widget and golden tests pass |
 | 5 | Android camera and recognition | Photo scans of both layouts pass on the emulator |

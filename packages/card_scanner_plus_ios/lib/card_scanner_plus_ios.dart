@@ -3,6 +3,8 @@
 /// Apps don't import this library. Flutter registers it automatically
 /// because `card_scanner_plus` endorses it as the default iOS implementation.
 ///
-/// The Dart side of the Pigeon bindings lands in milestone 2 and the native
-/// camera + Vision pipeline in milestone 3 — see `docs/ARCHITECTURE.md`.
+/// The Dart side is `MethodChannelCardScanner` in
+/// `card_scanner_plus_platform_interface`. The native channel handlers and
+/// the camera + Vision pipeline land in milestone 3 — see
+/// `docs/ARCHITECTURE.md`.
 library;

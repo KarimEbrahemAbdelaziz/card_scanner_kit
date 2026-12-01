@@ -4,10 +4,12 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 1 of 7.** The pure-Dart parsing engine
+> **Status: milestone 2 of 7.** The pure-Dart parsing engine
 > ([`card_scanner_plus_core`](packages/card_scanner_plus_core)) reads the
 > number, expiry and name from recognized text, for row, column and 2×2
-> layouts. The camera and the scanner UI come next. See the
+> layouts. The native contract
+> ([`card_scanner_plus_platform_interface`](packages/card_scanner_plus_platform_interface))
+> is defined and tested. The iOS camera and the scanner UI come next. See the
 > [roadmap](#roadmap).
 
 ## Highlights
@@ -38,8 +40,9 @@ with no network access.
 
 ## Integration
 
-> The API below is the approved design. The parsing engine behind it is done
-> (milestone 1). The scanner itself lands in milestones 2–4.
+> The API below is the approved design. The parsing engine and the native
+> contract behind it are done (milestones 1–2). The scanner itself lands in
+> milestones 3–4.
 
 **1. Add the dependency.** The package isn't published. Reference it by path or
 by your local git URL:
@@ -112,7 +115,7 @@ A federated plugin in one Dart [pub workspace](https://dart.dev/tools/pub/worksp
            card_scanner_plus              public API, controller, widgets
              │                    │
 card_scanner_plus_core   card_scanner_plus_platform_interface
-  (pure Dart parsing)        (native contract, Pigeon)
+  (pure Dart parsing)     (native contract, plain channels)
                             ▲                  ▲
            card_scanner_plus_ios      card_scanner_plus_android
            AVFoundation + Vision      CameraX + ML Kit
@@ -162,7 +165,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 
 - [x] **0. Scaffold:** workspace, code checks, license, READMEs, check script, example shell
 - [x] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
-- [ ] **2. Platform interface:** Pigeon contract and a fake native layer for tests
+- [x] **2. Platform interface:** channel protocol, message types and a fake native layer for tests
 - [ ] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition
 - [ ] **4. App-facing API:** controller, view, full-screen page, theme, strings
 - [ ] **5. Android:** CameraX, Flutter texture, ML Kit recognition
