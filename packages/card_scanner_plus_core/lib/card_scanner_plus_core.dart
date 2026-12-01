@@ -6,6 +6,17 @@
 ///
 /// This package has no Flutter dependency, so it can be tested with
 /// `dart test` and reused anywhere Dart runs.
-///
-/// Implementation lands in milestone 1 — see `docs/ARCHITECTURE.md`.
 library;
+
+export 'src/brand/card_brand.dart';
+export 'src/brand/card_brand_registry.dart';
+export 'src/brand/card_brand_rule.dart';
+export 'src/brand/luhn.dart';
+export 'src/brand/mada_bins.dart';
+export 'src/geometry/normalized_rect.dart';
+export 'src/model/card_expiry.dart';
+export 'src/model/card_number.dart';
+export 'src/model/enums.dart';
+export 'src/model/scanned_card.dart';
+export 'src/ocr/ocr_frame.dart';
+export 'src/ocr/ocr_line.dart';
