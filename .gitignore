@@ -38,4 +38,4 @@ DerivedData/
 **/ios/Flutter/flutter_export_environment.sh
 
 # Tooling caches
-.flutteryard/run/
+**/.flutteryard/run/
