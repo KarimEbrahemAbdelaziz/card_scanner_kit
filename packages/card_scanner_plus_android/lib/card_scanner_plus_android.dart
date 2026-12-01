@@ -5,7 +5,6 @@
 /// implementation.
 ///
 /// The Dart side is `MethodChannelCardScanner` in
-/// `card_scanner_plus_platform_interface`. The native channel handlers and
-/// the CameraX + ML Kit pipeline land in milestone 5 — see
-/// `docs/ARCHITECTURE.md`.
+/// `card_scanner_plus_platform_interface`; the Kotlin side (CameraX and ML
+/// Kit) is in `android/`. See this package's README.
 library;
