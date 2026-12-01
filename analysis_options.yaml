@@ -1,5 +1,5 @@
-# Shared analyzer configuration for every package in the workspace.
-# Each package includes this file and may tighten (never loosen) it.
+# Analyzer settings for the example app and tools. Each package has its own
+# self-contained copy (so it works on pub.dev); keep them in sync.
 include: package:flutter_lints/flutter.yaml
 
 analyzer:

@@ -1,5 +1,5 @@
-import 'package:card_scanner_plus/card_scanner_plus.dart';
-import 'package:card_scanner_plus_platform_interface/card_scanner_plus_platform_interface.dart';
+import 'package:card_scanner_kit/card_scanner_kit.dart';
+import 'package:card_scanner_kit_platform_interface/card_scanner_kit_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -8,7 +8,7 @@ import 'package:integration_test/integration_test.dart';
 ///
 /// ```sh
 /// flutter install -d emulator-5554
-/// adb shell pm grant dev.cardscannerplus.card_scanner_plus_example android.permission.CAMERA
+/// adb shell pm grant dev.cardscannerkit.card_scanner_kit_example android.permission.CAMERA
 /// flutter test integration_test/camera_session_test.dart -d emulator-5554
 /// ```
 void main() {

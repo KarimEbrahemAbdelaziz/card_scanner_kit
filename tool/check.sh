@@ -76,9 +76,9 @@ expect_line() { # <file> <fixed string that must appear>
   grep -qF -- "$2" "$1" || fail "$1 must contain: $2"
   ok "$1"
 }
-expect_line packages/card_scanner_plus_ios/ios/card_scanner_plus_ios.podspec \
+expect_line packages/card_scanner_kit_ios/ios/card_scanner_kit_ios.podspec \
   "s.platform         = :ios, '$IOS_TARGET'"
-expect_line packages/card_scanner_plus_ios/ios/card_scanner_plus_ios/Package.swift \
+expect_line packages/card_scanner_kit_ios/ios/card_scanner_kit_ios/Package.swift \
   ".iOS(\"$IOS_TARGET\")"
 expect_line example/ios/Podfile "IOS_DEPLOYMENT_TARGET = '$IOS_TARGET'"
 pbxproj=example/ios/Runner.xcodeproj/project.pbxproj
@@ -177,7 +177,7 @@ if [[ "$ANDROID_TESTS" == 1 ]]; then
   step "Android plugin unit tests (JVM)"
   (cd example && flutter build apk --config-only >/dev/null)
   log="$(mktemp -t card_scanner_gradle)"
-  if (cd example/android && ./gradlew --console=plain :card_scanner_plus_android:testDebugUnitTest >"$log" 2>&1); then
+  if (cd example/android && ./gradlew --console=plain :card_scanner_kit_android:testDebugUnitTest >"$log" 2>&1); then
     ok "$(grep -cE " PASSED$" "$log") Kotlin tests passed"
   else
     grep -E " FAILED$|^e: " "$log" >&2 || tail -20 "$log" >&2

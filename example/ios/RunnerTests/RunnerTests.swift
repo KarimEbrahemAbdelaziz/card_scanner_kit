@@ -6,9 +6,9 @@ import UniformTypeIdentifiers
 import Vision
 import XCTest
 
-@testable import card_scanner_plus_ios
+@testable import card_scanner_kit_ios
 
-/// Native tests for card_scanner_plus_ios. Run with:
+/// Native tests for card_scanner_kit_ios. Run with:
 ///
 ///     xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner \
 ///       -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -only-testing:RunnerTests
@@ -109,7 +109,7 @@ final class RunnerTests: XCTestCase {
   // MARK: - Method channel
 
   func testSessionCallsNeedARunningSession() {
-    let plugin = CardScannerPlusIosPlugin(textures: StubTextureRegistry())
+    let plugin = CardScannerKitIosPlugin(textures: StubTextureRegistry())
     for call in [
       FlutterMethodCall(methodName: "setPaused", arguments: ["paused": true]),
       FlutterMethodCall(methodName: "setTorch", arguments: ["enabled": true]),
@@ -121,25 +121,25 @@ final class RunnerTests: XCTestCase {
   }
 
   func testStopWithoutASessionSucceeds() {
-    let plugin = CardScannerPlusIosPlugin(textures: StubTextureRegistry())
+    let plugin = CardScannerKitIosPlugin(textures: StubTextureRegistry())
     XCTAssertNil(invoke(plugin, FlutterMethodCall(methodName: "stop", arguments: nil)))
   }
 
   func testUnknownMethodsAreNotImplemented() {
-    let plugin = CardScannerPlusIosPlugin(textures: StubTextureRegistry())
+    let plugin = CardScannerKitIosPlugin(textures: StubTextureRegistry())
     let reply = invoke(plugin, FlutterMethodCall(methodName: "zoom", arguments: nil))
     XCTAssertTrue((reply as AnyObject) === (FlutterMethodNotImplemented as AnyObject))
   }
 
   func testCheckPermissionReturnsAWireName() {
-    let plugin = CardScannerPlusIosPlugin(textures: StubTextureRegistry())
+    let plugin = CardScannerKitIosPlugin(textures: StubTextureRegistry())
     let reply = invoke(plugin, FlutterMethodCall(methodName: "checkPermission", arguments: nil))
     XCTAssertTrue(
       ["notDetermined", "granted", "permanentlyDenied", "restricted"].contains(reply as? String))
   }
 
   func testRecognizeImageRejectsUndecodableBytes() {
-    let plugin = CardScannerPlusIosPlugin(textures: StubTextureRegistry())
+    let plugin = CardScannerKitIosPlugin(textures: StubTextureRegistry())
     let reply = invoke(
       plugin,
       FlutterMethodCall(
@@ -149,7 +149,7 @@ final class RunnerTests: XCTestCase {
   }
 
   func testRecognizeImageReturnsAFrame() throws {
-    let plugin = CardScannerPlusIosPlugin(textures: StubTextureRegistry())
+    let plugin = CardScannerKitIosPlugin(textures: StubTextureRegistry())
     let image = renderCard(lines: [("4242 4242 4242 4242", CGPoint(x: 60, y: 260))])
     let png = try XCTUnwrap(UIImage(cgImage: image).pngData())
     let reply = invoke(
@@ -285,7 +285,7 @@ final class RunnerTests: XCTestCase {
   }
 
   /// Calls the plugin and waits for its reply.
-  private func invoke(_ plugin: CardScannerPlusIosPlugin, _ call: FlutterMethodCall) -> Any? {
+  private func invoke(_ plugin: CardScannerKitIosPlugin, _ call: FlutterMethodCall) -> Any? {
     let replied = expectation(description: call.method)
     var reply: Any?
     plugin.handle(call) { value in

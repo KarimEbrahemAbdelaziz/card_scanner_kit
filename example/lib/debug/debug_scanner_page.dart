@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:card_scanner_plus/card_scanner_plus.dart';
+import 'package:card_scanner_kit/card_scanner_kit.dart';
 import 'package:flutter/material.dart';
 
 import '../app/settings_scope.dart';

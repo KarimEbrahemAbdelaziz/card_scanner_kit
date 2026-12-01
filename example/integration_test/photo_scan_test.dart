@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:card_scanner_plus/card_scanner_plus.dart';
-import 'package:card_scanner_plus_example/photo/sample_card.dart';
-import 'package:card_scanner_plus_example/photo/sample_card_painter.dart';
+import 'package:card_scanner_kit/card_scanner_kit.dart';
+import 'package:card_scanner_kit_example/photo/sample_card.dart';
+import 'package:card_scanner_kit_example/photo/sample_card_painter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 

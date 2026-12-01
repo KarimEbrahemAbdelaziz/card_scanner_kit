@@ -30,7 +30,7 @@ class _ExampleAppState extends State<ExampleApp> {
     child: ValueListenableBuilder<ExampleSettings>(
       valueListenable: _settings,
       builder: (context, settings, _) => MaterialApp(
-        title: 'Card Scanner Plus',
+        title: 'Card Scanner Kit',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),

@@ -1,6 +1,6 @@
-name: card_scanner_plus_workspace
+name: card_scanner_kit_workspace
 description: >-
-  Workspace root for the card_scanner_plus federated Flutter plugin.
+  Workspace root for the card_scanner_kit federated Flutter plugin.
   This is not a package; run `flutter pub get` here to resolve every member.
 publish_to: none
 
@@ -8,11 +8,11 @@ environment:
   sdk: ^3.12.0
 
 workspace:
-  - packages/card_scanner_plus
-  - packages/card_scanner_plus_core
-  - packages/card_scanner_plus_platform_interface
-  - packages/card_scanner_plus_ios
-  - packages/card_scanner_plus_android
+  - packages/card_scanner_kit
+  - packages/card_scanner_kit_core
+  - packages/card_scanner_kit_platform_interface
+  - packages/card_scanner_kit_ios
+  - packages/card_scanner_kit_android
   - example
 
 dev_dependencies:

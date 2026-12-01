@@ -1,8 +1,8 @@
-import 'package:card_scanner_plus_example/photo/photo_picker.dart';
-import 'package:card_scanner_plus_example/photo/photo_scan_page.dart';
-import 'package:card_scanner_plus_example/photo/sample_card.dart';
-import 'package:card_scanner_plus_example/result/result_page.dart';
-import 'package:card_scanner_plus_platform_interface/testing.dart';
+import 'package:card_scanner_kit_example/photo/photo_picker.dart';
+import 'package:card_scanner_kit_example/photo/photo_scan_page.dart';
+import 'package:card_scanner_kit_example/photo/sample_card.dart';
+import 'package:card_scanner_kit_example/result/result_page.dart';
+import 'package:card_scanner_kit_platform_interface/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

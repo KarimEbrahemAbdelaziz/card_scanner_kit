@@ -1,7 +1,7 @@
-name: card_scanner_plus_example
-description: Showcase and device-testing app for card_scanner_plus.
+name: card_scanner_kit_example
+description: Showcase and device-testing app for card_scanner_kit.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 resolution: workspace
 
 environment:
@@ -9,16 +9,14 @@ environment:
   flutter: ">=3.44.0"
 
 dependencies:
-  card_scanner_plus:
-    path: ../packages/card_scanner_plus
+  card_scanner_kit: ^1.0.0
   flutter:
     sdk: flutter
   image_picker: ^1.2.4
 
 dev_dependencies:
   # Only for FakeCardScannerPlatform in widget tests.
-  card_scanner_plus_platform_interface:
-    path: ../packages/card_scanner_plus_platform_interface
+  card_scanner_kit_platform_interface: ^1.0.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter

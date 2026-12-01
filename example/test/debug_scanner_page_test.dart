@@ -1,7 +1,7 @@
-import 'package:card_scanner_plus_example/debug/debug_overlay_painter.dart';
-import 'package:card_scanner_plus_example/debug/debug_scanner_page.dart';
-import 'package:card_scanner_plus_example/result/result_page.dart';
-import 'package:card_scanner_plus_platform_interface/testing.dart';
+import 'package:card_scanner_kit_example/debug/debug_overlay_painter.dart';
+import 'package:card_scanner_kit_example/debug/debug_scanner_page.dart';
+import 'package:card_scanner_kit_example/result/result_page.dart';
+import 'package:card_scanner_kit_platform_interface/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

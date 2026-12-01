@@ -1,6 +1,6 @@
 # Architecture
 
-This is the approved design for `card_scanner_plus`. It is the reference for
+This is the approved design for `card_scanner_kit`. It is the reference for
 every milestone, so keep it updated when a decision changes.
 
 ## 1. Goals and constraints
@@ -25,22 +25,22 @@ text rotated 90° relative to the camera.
 ```
                  app
                   │
-         card_scanner_plus                  presentation → application
+         card_scanner_kit                  presentation → application
           │                 │
-card_scanner_plus_core   card_scanner_plus_platform_interface
+card_scanner_kit_core   card_scanner_kit_platform_interface
                             ▲                    ▲
-          card_scanner_plus_ios      card_scanner_plus_android   (endorsed by default_package)
+          card_scanner_kit_ios      card_scanner_kit_android   (endorsed by default_package)
 ```
 
-- **`card_scanner_plus_core`** is pure Dart with no Flutter. It holds the models,
+- **`card_scanner_kit_core`** is pure Dart with no Flutter. It holds the models,
   number-layout assembly, validation, brand registry, expiry, name and voting.
-- **`card_scanner_plus_platform_interface`** holds `CardScannerPlatform`
+- **`card_scanner_kit_platform_interface`** holds `CardScannerPlatform`
   (a `PlatformInterface`), hand-written message classes, the default
   `MethodChannelCardScanner`, and `FakeCardScannerPlatform` for tests. It does
   **not** depend on core: native code reports text, not cards.
-- **`card_scanner_plus_ios` / `_android`** run the camera, the preview texture
+- **`card_scanner_kit_ios` / `_android`** run the camera, the preview texture
   and text recognition.
-- **`card_scanner_plus`** is the app-facing package: the `CardScanner` entry
+- **`card_scanner_kit`** is the app-facing package: the `CardScanner` entry
   point, `CardScannerController`, `ScanSession` (frames → core → votes →
   policy), and the widgets.
 
@@ -49,7 +49,7 @@ logic lives once in Dart.
 
 ## 3. Public API (app-facing)
 
-Implemented in `card_scanner_plus` (milestone 4).
+Implemented in `card_scanner_kit` (milestone 4).
 
 ```dart
 // Level 1: ready-made full-screen scanner
@@ -139,18 +139,18 @@ No code generator: v1 uses a plain `MethodChannel` and `EventChannel` with
 `StandardMessageCodec` and hand-written Dart message classes (decided at
 milestone 2 instead of Pigeon). The full wire contract, written for the Swift
 and Kotlin implementers, is
-[`packages/card_scanner_plus_platform_interface/PROTOCOL.md`](../packages/card_scanner_plus_platform_interface/PROTOCOL.md).
+[`packages/card_scanner_kit_platform_interface/PROTOCOL.md`](../packages/card_scanner_kit_platform_interface/PROTOCOL.md).
 Contract tests pin the Dart side to it.
 
 ```
-method channel  dev.cardscannerplus/scanner
+method channel  dev.cardscannerkit/scanner
   checkPermission() / requestPermission() → permission name
   openAppSettings() → bool
   start(config) → { textureId, width, height, quarterTurns, hasTorch }
   stop(), setPaused({paused}), setTorch({enabled}), setRegionOfInterest({region})
   recognizeImage({bytes}) → frame
 
-event channel   dev.cardscannerplus/scanner/events
+event channel   dev.cardscannerkit/scanner/events
   { type: frame, frame: { lines: [{ text, box, confidence? }], imageWidth, imageHeight, timestampMs, recognitionMs? } }
   { type: interrupted, reason } · { type: resumed } · { type: error, code, message }
 ```
@@ -165,7 +165,7 @@ event channel   dev.cardscannerplus/scanner/events
 
 ## 5. iOS (AVFoundation + Vision)
 
-Implemented in `card_scanner_plus_ios` (milestone 3).
+Implemented in `card_scanner_kit_ios` (milestone 3).
 
 - **Camera:**
   - `AVCaptureSession` with the back wide-angle camera. The session preset
@@ -209,7 +209,7 @@ Implemented in `card_scanner_plus_ios` (milestone 3).
 
 ## 6. Android (CameraX + ML Kit)
 
-Implemented in `card_scanner_plus_android` (milestone 5).
+Implemented in `card_scanner_kit_android` (milestone 5).
 
 - **Camera:**
   - CameraX 1.7, back camera, `Preview` and `ImageAnalysis` with a 16:9
@@ -459,7 +459,7 @@ Implemented in milestone 6 (`example/`).
 | Core unit tests | Synthetic recorded OCR samples per layout (`test/fixtures`, replayed through parser, voting and policy), box-border artifacts, distractors (phone numbers, small codes, CVV), wrapped labels, strict vs lenient validation |
 | Contract | `MethodChannelCardScanner` against mocked channels: every method's arguments and results, every event type, every error code (`PROTOCOL.md`) |
 | Controller and widgets | `FakeCardScannerPlatform` drives the controller (every state, timeout with `fake_async`, races), the view, the page and every outcome; golden tests of the page in each state (`test/goldens`) |
-| Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android JVM unit tests (`./gradlew :card_scanner_plus_android:testDebugUnitTest`, or `tool/check.sh --android-tests`): wire types, coordinate math for every rotation, permission states, EXIF orientations, frame-rate limit, camera error rules |
+| Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android JVM unit tests (`./gradlew :card_scanner_kit_android:testDebugUnitTest`, or `tool/check.sh --android-tests`): wire types, coordinate math for every rotation, permission states, EXIF orientations, frame-rate limit, camera error rules |
 | Example app | Widget tests for every screen and golden images of each in light and dark mode (`example/test/goldens`) |
 | Integration | `example/integration_test`: generated card photos (row, boxed column, 2×2, Amex, no card, invalid bytes) through the real plugin on an emulator, simulator or device (`tool/check.sh --integration <device>`), and a live camera session |
 | Device | Manual acceptance on a physical iPhone; on Android, the emulator for now and a phone later |

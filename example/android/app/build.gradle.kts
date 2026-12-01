@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.cardscannerplus.card_scanner_plus_example"
+    namespace = "dev.cardscannerkit.card_scanner_kit_example"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "dev.cardscannerplus.card_scanner_plus_example"
+        applicationId = "dev.cardscannerkit.card_scanner_kit_example"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

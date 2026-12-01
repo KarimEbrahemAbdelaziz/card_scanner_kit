@@ -1,6 +1,6 @@
-import 'package:card_scanner_plus/card_scanner_plus.dart';
-import 'package:card_scanner_plus_example/app/example_settings.dart';
-import 'package:card_scanner_plus_example/settings/settings_page.dart';
+import 'package:card_scanner_kit/card_scanner_kit.dart';
+import 'package:card_scanner_kit_example/app/example_settings.dart';
+import 'package:card_scanner_kit_example/settings/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

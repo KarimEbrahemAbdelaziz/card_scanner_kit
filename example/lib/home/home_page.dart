@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:card_scanner_plus/card_scanner_plus.dart';
+import 'package:card_scanner_kit/card_scanner_kit.dart';
 import 'package:flutter/material.dart';
 
 import '../app/settings_scope.dart';
@@ -65,7 +65,7 @@ class HomePage extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Card Scanner Plus',
+                    'Card Scanner Kit',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

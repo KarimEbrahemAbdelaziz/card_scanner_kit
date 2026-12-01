@@ -1,6 +1,6 @@
-# card_scanner_plus example
+# card_scanner_kit example
 
-The showcase and device-testing app for `card_scanner_plus`. It uses every
+The showcase and device-testing app for `card_scanner_kit`. It uses every
 integration level of the library, on iOS and Android, in light and dark mode.
 
 ## Screens
@@ -66,7 +66,7 @@ flutter test integration_test/photo_scan_test.dart -d <device>
 ```
 
 For the camera test, grant camera access between an install and the run (see
-the [Android package README](../packages/card_scanner_plus_android/README.md#tests)).
+the [Android package README](../packages/card_scanner_kit_android/README.md#tests)).
 
 ## Structure
 

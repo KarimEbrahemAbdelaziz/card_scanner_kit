@@ -1,4 +1,4 @@
-import 'package:card_scanner_plus/card_scanner_plus.dart';
+import 'package:card_scanner_kit/card_scanner_kit.dart';
 import 'package:flutter/foundation.dart';
 
 /// How a sample card is drawn.
