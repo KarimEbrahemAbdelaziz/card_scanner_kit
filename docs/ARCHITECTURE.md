@@ -411,18 +411,36 @@ Implemented in milestone 4 (`CardScannerPage`, `CardScannerView`,
 
 ## 9. Example app
 
-- **Style:** Material 3, its own colour scheme, light and dark, edge-to-edge.
+Implemented in milestone 6 (`example/`).
+
+- **Style:** Material 3 with an indigo seed, light, dark or system, drawn
+  edge to edge (transparent system bars). One widget per file; no widget
+  helper methods.
+- **State:** `ExampleSettings` (immutable) in a `ValueNotifier`, provided by
+  `SettingsScope` (an `InheritedNotifier`). In memory only.
 - **Screens:**
-  - Home.
-  - Default scanner.
-  - Custom scanner demo (`CardScannerView`).
-  - Debug scanner: live boxes, group links, the detected layout, frames per
-    second, recognition time, and votes per field.
-  - Result card: masked number with a reveal toggle, confidence chips.
-  - Settings.
-- **Sample cards:** bundled images with made-up numbers (row, boxed column,
-  2×2, Amex), for photo scanning on the simulator and emulator. `image_picker`
-  is a dependency of the example only.
+  - Home: the ready-made scanner (`CardScanner.scan` with the settings'
+    options and, optionally, a branded `CardScannerTheme`) and the other
+    screens.
+  - Result: the card drawn in its network's colours, masked until revealed;
+    details, Luhn check and confidence per field. Pops with a
+    `ResultAction` (scan again or done).
+  - Scan a photo: `CardScanner.scanImage` on a gallery or camera photo
+    (`image_picker`, behind a `PhotoPicker` interface for tests) or on a
+    sample card.
+  - Custom scanner: `CardScannerView` with an app-defined overlay (a frame
+    that fills as fields lock, and a checklist panel); failures reuse
+    `CardScannerOverlay`.
+  - Debug scanner: text boxes, the parser's fields, the number's groups
+    linked in reading order with the layout found, votes per field,
+    frames per second and recognition time.
+  - Settings: required fields, validation, time limit, expired cards, frame
+    orientation, region, resolution, haptics, theme, branded scanner.
+- **Sample cards:** four made-up cards (row, boxed column, 2×2, Amex 4-6-5)
+  drawn in code by `SampleCardPainter`, for thumbnails and as PNG photos.
+  Drawn rather than bundled as images: no binary files, and the made-up
+  numbers stay visible in the source. The integration tests read each one on
+  both platforms.
 - **Privacy:** card data is never saved. Real card numbers never go into the
   repo, test fixtures or commit history.
 
@@ -434,6 +452,7 @@ Implemented in milestone 4 (`CardScannerPage`, `CardScannerView`,
 | Contract | `MethodChannelCardScanner` against mocked channels: every method's arguments and results, every event type, every error code (`PROTOCOL.md`) |
 | Controller and widgets | `FakeCardScannerPlatform` drives the controller (every state, timeout with `fake_async`, races), the view, the page and every outcome; golden tests of the page in each state (`test/goldens`) |
 | Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android JVM unit tests (`./gradlew :card_scanner_plus_android:testDebugUnitTest`, or `tool/check.sh --android-tests`): wire types, coordinate math for every rotation, permission states, EXIF orientations, frame-rate limit, camera error rules |
+| Example app | Widget tests for every screen and golden images of each in light and dark mode (`example/test/goldens`) |
 | Integration | `example/integration_test`: generated card photos (row, boxed column, 2×2, Amex, no card, invalid bytes) through the real plugin on an emulator, simulator or device (`tool/check.sh --integration <device>`), and a live camera session |
 | Device | Manual acceptance on a physical iPhone; on Android, the emulator for now and a phone later |
 

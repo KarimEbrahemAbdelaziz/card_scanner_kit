@@ -4,11 +4,11 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 5 of 7.** The parsing engine, the native contract, the
-> app-facing API (full-screen scanner, controller, embeddable view, theme,
-> strings), iOS (AVFoundation + Vision, verified on an iPhone) and Android
-> (CameraX + ML Kit, verified on the emulator) are in place. The full example
-> app comes next (milestone 6). See the [roadmap](#roadmap).
+> **Status: milestone 6 of 7.** The parsing engine, the native contract, the
+> app-facing API, iOS (AVFoundation + Vision, verified on an iPhone), Android
+> (CameraX + ML Kit, verified on the emulator) and the full
+> [example app](example) are in place. Hardening and `v0.1.0` come next
+> (milestone 7). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -154,7 +154,7 @@ tool/check.sh --integration <device>  # also scans sample card photos on a devic
 Run the example on a device:
 
 ```sh
-cd example && flutter run --release   # library scanner and debug live scan
+cd example && flutter run --release   # the showcase app: every screen and sample cards
 ```
 
 > **Keep the repo out of iCloud-synced folders** such as `~/Desktop` or
@@ -175,7 +175,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (verified on an iPhone)
 - [x] **4. App-facing API:** controller, view, full-screen page, theme, strings, golden tests
 - [x] **5. Android:** CameraX, Flutter texture, ML Kit recognition (verified on the emulator)
-- [ ] **6. Example app:** full showcase UI, debug scanner, sample cards
+- [x] **6. Example app:** full showcase UI, custom and debug scanners, photo scanning, sample cards, settings
 - [ ] **7. Hardening:** on-device tuning, performance, docs, `v0.1.0`
 
 ## Limitations
