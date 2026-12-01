@@ -1,94 +1,320 @@
-# card_scanner_plus
+<p align="center">
+  <img src="website/assets/logo.svg" width="96" alt="Card Scanner Kit logo">
+</p>
 
-On-device payment card scanning for Flutter. Point the camera at a card and
-get back its **number**, **expiry date**, **cardholder name** and **brand**,
-with no network access.
+<h1 align="center">Card Scanner Kit</h1>
 
-> **Version 0.1.0** (local release, 2026-12-01). Verified on an iPhone with
-> real cards in both number layouts, and on the Android emulator with photos
-> and the live camera pipeline, in debug and release builds. Android phones
-> are still to be tested. See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+<p align="center">
+  On-device payment card scanning for Flutter.<br>
+  Point the camera at a card and get its <b>number</b>, <b>expiry date</b>, <b>cardholder name</b> and <b>brand</b>, with no network access.
+</p>
 
-## Highlights
+<p align="center">
+  <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/actions/workflows/ci.yml"><img src="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pub.dev/packages/card_scanner_kit"><img src="https://img.shields.io/pub/v/card_scanner_kit.svg" alt="pub package"></a>
+  <img src="https://img.shields.io/badge/platform-iOS%2015.1%2B%20%7C%20Android%207.0%2B-4F46E5" alt="Platforms: iOS 15.1+ and Android 7.0+">
+  <img src="https://img.shields.io/badge/Flutter-%E2%89%A53.44-02569B?logo=flutter" alt="Flutter 3.44 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
+</p>
 
-- **Card number layouts:**
-  - Single row: `#### #### #### ####`
-  - Single column: four stacked groups, often boxed (common on the back of Mada cards)
-  - 2×2: two rows of two groups
-- **Accurate by design:**
-  - Luhn check and brand-length rules.
-  - Fields are confirmed across several camera frames, not trusted from a single frame.
-  - Common OCR misreads are repaired.
-- **Built-in brands:** Visa, Mastercard, Amex, Discover, JCB, Diners, UnionPay,
-  Maestro and **Mada**. You can add other networks through `CardBrandRegistry`.
-- **Private:** everything runs on the device. No frames are stored, the CVV is
-  never read, and the number is masked in logs.
-- **Three integration levels:** a ready-made full-screen scanner, an embeddable
-  view with a custom overlay, or headless still-image scanning.
+<p align="center">
+  <a href="https://karimebrahemabdelaziz.github.io/card_scanner_kit/"><b>Documentation</b></a> ·
+  <a href="https://karimebrahemabdelaziz.github.io/card_scanner_kit/docs.html#quick-start">Quick start</a> ·
+  <a href="https://karimebrahemabdelaziz.github.io/card_scanner_kit/api/">API reference</a> ·
+  <a href="example">Example app</a>
+</p>
 
-## Requirements
+<p align="center">
+  <img src="website/assets/screenshots/home.png" width="200" alt="Example app home screen">&nbsp;
+  <img src="website/assets/screenshots/scanner.png" width="200" alt="The ready-made scanner">&nbsp;
+  <img src="website/assets/screenshots/result.png" width="200" alt="A scanned card">&nbsp;
+  <img src="website/assets/screenshots/custom.png" width="200" alt="A custom scanner overlay">
+</p>
 
-| | Minimum |
-|---|---|
-| Flutter | 3.44.7 (Dart 3.12.2), pinned in [`.fvmrc`](.fvmrc) |
-| iOS | **15.1** |
-| Android | 7.0 (API 24), compiled against API 36 |
-| Xcode | 27.x (see the [Xcode 27 note](#xcode-27-and-ios-deployment-targets)) |
+## Features
 
-## Integration
+- **Every common number layout.** One row (`#### #### #### ####`), a single
+  column of four stacked groups (often boxed, as on the back of Mada cards),
+  and 2 × 2. Amex 4-6-5 and Diners 4-6-4 groupings too.
+- **Accurate by design.** The Luhn check and each network's lengths; fields
+  confirmed across several camera frames instead of trusting one; common OCR
+  misreads repaired (`O`→`0`, `S`→`5`, …); card box borders, phone numbers and
+  the CVV ignored.
+- **Nine networks built in:** Visa, Mastercard, American Express, Discover,
+  JCB, Diners Club, UnionPay, Maestro and **Mada** (97 BINs, preferred on
+  co-badged cards). Add your own with `CardBrandRegistry`.
+- **Private.** Everything runs on the device with Apple Vision and Google ML
+  Kit's bundled model. No frames are stored, the CVV is never read, and card
+  numbers are masked in `toString()`.
+- **Three ways to integrate:** a ready-made full-screen scanner, an embeddable
+  view with your own overlay, or headless scanning of photos.
+- **Polished default UI.** Animated card frame, live field chips, torch and
+  vertical-card toggles, clear permission and error states, light and dark,
+  right to left, screen-reader announcements, all themeable and translatable.
+- **Fast.** Text is read only inside the card frame, at up to 10 frames per
+  second; parsing a frame takes well under a millisecond.
 
-> Everything below works on iOS and Android. Android has so far been tested
-> on the emulator; testing on a phone is still to come.
+## Installation
 
-**1. Add the dependency.** The package isn't published. Reference it by path or
-by your local git URL:
+```sh
+flutter pub add card_scanner_kit
+```
+
+<details>
+<summary>Before the packages are on pub.dev: depend on GitHub</summary>
+
+The packages refer to each other by version, so a git dependency needs
+overrides for the four implementation packages:
 
 ```yaml
 dependencies:
-  card_scanner_plus:
-    path: ../card_scanner_plus/packages/card_scanner_plus
+  card_scanner_kit:
+    git:
+      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
+      path: packages/card_scanner_kit
+
+dependency_overrides:
+  card_scanner_kit_core:
+    git:
+      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
+      path: packages/card_scanner_kit_core
+  card_scanner_kit_platform_interface:
+    git:
+      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
+      path: packages/card_scanner_kit_platform_interface
+  card_scanner_kit_ios:
+    git:
+      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
+      path: packages/card_scanner_kit_ios
+  card_scanner_kit_android:
+    git:
+      url: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit
+      path: packages/card_scanner_kit_android
 ```
 
-**2. iOS:** add a camera usage description to `ios/Runner/Info.plist`:
+</details>
+
+### iOS
+
+Add a camera usage description to `ios/Runner/Info.plist`:
 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>The camera is used to scan payment cards on your device.</string>
 ```
 
-**3. Android:** nothing to add. The plugin declares the `CAMERA` permission.
+The minimum deployment target is iOS 15.1. With Xcode 27, which rejects pods
+that target iOS 13, see [Xcode 27](#xcode-27).
 
-**4. Scan:**
+### Android
+
+Nothing to add: the plugin declares the `CAMERA` permission and ships the R8
+rules that release builds need. Android 7.0 (API 24) or newer.
+
+ML Kit's bundled recognizer adds about 11 MB per CPU architecture, so publish
+an App Bundle (`flutter build appbundle`) and each device downloads only its
+own.
+
+## Usage
+
+### 1. The ready-made scanner
 
 ```dart
+import 'package:card_scanner_kit/card_scanner_kit.dart';
+
 final outcome = await CardScanner.scan(context);
 switch (outcome) {
   case CardScanSuccess(:final card):
     print(card.number.masked);   // •••• •••• •••• 4242
     print(card.expiry);          // 08/29
     print(card.holderName);      // JANE DOE
-    print(card.brand);           // CardBrand.mada
+    print(card.brand);           // CardBrand.visa
+    print(card.layout);          // CardNumberLayout.row
   case CardScanCancelled():
     break;
   case CardScanFailure(:final error):
-    print(error);                // permissionDenied, cameraUnavailable, timeout, …
+    print(error);                // permissionDenied, timeout, …
 }
 ```
 
-Pass `CardScanOptions` to require fields, set a timeout, reject expired cards
-or switch to lenient validation. Style the UI with the `CardScannerTheme` theme
-extension and translate it with `CardScannerStrings`.
+The page asks for camera permission, explains a denial (and resumes after the
+user allows access in Settings), shows live progress, and closes with the card.
 
-For your own screen around the scanner, use `CardScannerView` with a
-`CardScannerController`. For photos, use `CardScanner.scanImage(bytes)`. The
-[package README](packages/card_scanner_plus/README.md) documents all three
-levels.
+### 2. The scanner inside your own screen
 
-### Xcode 27 and iOS deployment targets
+```dart
+class PayScreen extends StatefulWidget {
+  const PayScreen({super.key});
 
-Xcode 27 rejects deployment targets below iOS 15. Flutter 3.44's generated
-`Flutter.podspec` still declares 13.0, so add this to your app's
-`ios/Podfile` (the example app already has it):
+  @override
+  State<PayScreen> createState() => _PayScreenState();
+}
+
+class _PayScreenState extends State<PayScreen> {
+  final _controller = CardScannerController(
+    options: const CardScanOptions(
+      requiredFields: {CardField.number, CardField.expiry},
+    ),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      if (_controller.value case CardScanCompleted(:final card)) {
+        // Use the card. Call _controller.reset() to scan another.
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose(); // stops the camera
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CardScannerView(
+    controller: _controller,
+    // Optional: replace or extend the default overlay.
+    overlayBuilder: (context, state, cardRect) => Stack(
+      children: [
+        CardScannerOverlay(controller: _controller, cardRect: cardRect),
+        const Positioned(top: 48, left: 16, child: Text('Scan to pay')),
+      ],
+    ),
+  );
+}
+```
+
+### 3. Photos, without UI
+
+```dart
+final outcome = await CardScanner.scanImage(jpegBytes);
+```
+
+Or parse text from your own recognizer with
+`const CardTextParser().parse(lines)`.
+
+## Options
+
+```dart
+const options = CardScanOptions(
+  requiredFields: {CardField.number, CardField.expiry},
+  timeout: Duration(seconds: 30),
+  acceptExpired: false,
+  validation: CardValidation.strict,
+);
+final outcome = await CardScanner.scan(context, options: options);
+```
+
+| Option | Default | What it does |
+|---|---|---|
+| `requiredFields` | `{number}` | Fields that must be read. The number is always required |
+| `optionalFields` | `{expiry, holderName}` | Fields worth waiting `gracePeriod` (1.5 s) for |
+| `validation` | `strict` | `strict`: Luhn and network lengths. `lenient`: no Luhn, exact grouping, more agreeing frames |
+| `timeout` | none | Fail with `CardScanTimeout` after scanning this long |
+| `acceptExpired` | `true` | When `false`, an expired card fails with `CardScanCardExpired` |
+| `cardOrientation` | `landscape` | `portrait` for vertical cards |
+| `brands` | standard | A `CardBrandRegistry` to add or remove networks |
+| `policy` | — | A custom `ScanPolicy` deciding when the scan is complete |
+| `restrictToGuide`, `resolution`, `maxFramesPerSecond`, `haptics`, `secureScreen` | | Camera and behaviour settings |
+
+## Theming and text
+
+```dart
+MaterialApp(
+  theme: ThemeData(
+    extensions: const [
+      CardScannerTheme(guideLockedColor: Colors.amber, guideRadius: 8),
+    ],
+  ),
+);
+
+CardScanner.scan(
+  context,
+  strings: const CardScannerStrings(title: 'Escanear tarjeta'),
+);
+```
+
+`CardScannerTheme` is a `ThemeExtension` with 13 values; `CardScannerStrings`
+holds every visible and announced string (English by default).
+
+## Example app
+
+The [example](example) shows every integration level: the ready-made scanner,
+a custom overlay, a debug scanner with text boxes and votes, photo scanning
+with four built-in sample cards, and settings for every option.
+
+<p align="center">
+  <img src="website/assets/screenshots/photo.png" width="200" alt="Scanning a photo or a sample card">&nbsp;
+  <img src="website/assets/screenshots/debug.png" width="200" alt="The debug scanner">&nbsp;
+  <img src="website/assets/screenshots/settings.png" width="200" alt="Settings">&nbsp;
+  <img src="website/assets/screenshots/dark.png" width="200" alt="Dark mode">
+</p>
+
+```sh
+cd example && flutter run
+```
+
+## How it works
+
+```
+                 your app
+                    │
+           card_scanner_kit               CardScanner, controller, widgets
+             │                 │
+card_scanner_kit_core   card_scanner_kit_platform_interface
+  pure-Dart parsing        native contract (plain channels)
+                             ▲                  ▲
+          card_scanner_kit_ios      card_scanner_kit_android
+          AVFoundation + Vision      CameraX + ML Kit
+```
+
+Native code only runs the camera and reads text. It sends lines of text with
+their positions to Dart, where `card_scanner_kit_core` finds the number's
+groups by geometry, validates them, reads the expiry and the name, and votes
+across frames until each field is confirmed. iOS and Android therefore behave
+the same, and the parsing is tested in milliseconds without a device.
+
+| Package | Role |
+|---|---|
+| [`card_scanner_kit`](packages/card_scanner_kit) | The package apps depend on |
+| [`card_scanner_kit_core`](packages/card_scanner_kit_core) | Pure-Dart parsing, usable without Flutter |
+| [`card_scanner_kit_platform_interface`](packages/card_scanner_kit_platform_interface) | The native contract and a fake platform for tests |
+| [`card_scanner_kit_ios`](packages/card_scanner_kit_ios) | iOS 15.1+: AVFoundation and Vision |
+| [`card_scanner_kit_android`](packages/card_scanner_kit_android) | Android 7.0+: CameraX and ML Kit |
+
+More in the [documentation](https://karimebrahemabdelaziz.github.io/card_scanner_kit/docs.html)
+and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Testing your app
+
+Swap in the fake platform and feed it recognized text:
+
+```dart
+import 'package:card_scanner_kit_platform_interface/testing.dart';
+
+final fake = FakeCardScannerPlatform();
+CardScannerPlatform.instance = fake;
+// … pump a CardScannerView, then:
+fake.emitLines([RecognizedTextLine('4242 4242 4242 4242', box)]);
+```
+
+## Privacy
+
+- Recognition runs on the device; the library makes no network requests.
+- Camera frames never leave native code and are never written to disk; only
+  text and positions reach Dart.
+- The CVV is never read. `CardNumber` and `ScannedCard` mask the number in
+  `toString()`, and nothing is logged.
+- Android can block screenshots while scanning (`secureScreen: true`).
+- The library isn't PCI-certified. Don't store full card numbers.
+
+## Xcode 27
+
+Xcode 27 rejects deployment targets below iOS 15, while Flutter's generated
+`Flutter.podspec` still declares 13.0. Raise every pod in your `ios/Podfile`:
 
 ```ruby
 IOS_DEPLOYMENT_TARGET = '15.1'
@@ -107,88 +333,24 @@ post_install do |installer|
 end
 ```
 
-## Architecture
-
-A federated plugin in one Dart [pub workspace](https://dart.dev/tools/pub/workspaces):
-
-```
-                 your app
-                    │
-           card_scanner_plus              public API, controller, widgets
-             │                    │
-card_scanner_plus_core   card_scanner_plus_platform_interface
-  (pure Dart parsing)     (native contract, plain channels)
-                            ▲                  ▲
-           card_scanner_plus_ios      card_scanner_plus_android
-           AVFoundation + Vision      CameraX + ML Kit
-```
-
-| Package | Role |
-|---|---|
-| [`card_scanner_plus`](packages/card_scanner_plus) | The only package apps depend on |
-| [`card_scanner_plus_core`](packages/card_scanner_plus_core) | Pure-Dart parsing: number layouts, Luhn, brands, expiry, name, voting across frames |
-| [`card_scanner_plus_platform_interface`](packages/card_scanner_plus_platform_interface) | The abstract native contract |
-| [`card_scanner_plus_ios`](packages/card_scanner_plus_ios) | iOS 15.1+ camera and text recognition |
-| [`card_scanner_plus_android`](packages/card_scanner_plus_android) | Android 7.0+ camera and text recognition |
-| [`example`](example) | Showcase and device-testing app |
-
-**Native code only runs the camera and reads text.** It sends text lines with
-their positions to Dart, and all card logic lives once in
-`card_scanner_plus_core`. So iOS and Android behave the same, and the parser is
-tested in milliseconds without a device.
-
-Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Development
-
-```sh
-flutter pub get          # resolves the whole workspace (one pubspec.lock)
-tool/check.sh                         # toolchain, iOS target, format, analyze, tests, iOS + Android builds
-tool/check.sh --no-build              # same, without the native builds
-tool/check.sh --ios-tests             # also runs the native XCTests on an iPhone simulator
-tool/check.sh --android-tests         # also runs the Kotlin unit tests
-tool/check.sh --integration <device>  # also scans sample card photos on a device or emulator
-```
-
-Run the example on a device:
-
-```sh
-cd example && flutter run --release   # the showcase app: every screen and sample cards
-```
-
-> **Keep the repo out of iCloud-synced folders** such as `~/Desktop` or
-> `~/Documents` when Desktop & Documents sync is on. iCloud adds extended
-> attributes while Xcode signs `Flutter.framework`, and the iOS build fails with
-> *"resource fork, Finder information, or similar detritus not allowed"*.
-> `tool/check.sh` warns about this.
-
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
-with a package scope, for example `feat(core): …`, `fix(ios): …` or
-`docs: …`.
-
-## Roadmap
-
-- [x] **0. Scaffold:** workspace, code checks, license, READMEs, check script, example shell
-- [x] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
-- [x] **2. Platform interface:** channel protocol, message types and a fake native layer for tests
-- [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (verified on an iPhone)
-- [x] **4. App-facing API:** controller, view, full-screen page, theme, strings, golden tests
-- [x] **5. Android:** CameraX, Flutter texture, ML Kit recognition (verified on the emulator)
-- [x] **6. Example app:** full showcase UI, custom and debug scanners, photo scanning, sample cards, settings
-- [x] **7. Hardening:** Android close-focus zoom and frame reuse, R8 rules for release builds, docs, acceptance checks, `v0.1.0`
-
 ## Limitations
 
-- **No CVV:** it is never read, by design.
-- **Latin names only** in v1.
-- **Upright cards only:** text must be roughly upright relative to the camera.
-  Vertical cards are supported through a portrait guide frame.
-- **Not PCI-certified:** don't store full card numbers.
-- **Android app size:** ML Kit's bundled recognizer adds about 11 MB per CPU
-  architecture. Ship an App Bundle so each device gets only its own.
-- **Android phones untested so far:** Android is verified on the emulator;
-  the emulator's camera can't show a card, so live card reading on Android
-  still needs a phone.
+- The CVV is never read, by design.
+- Cardholder names are read in Latin script.
+- Text must be roughly upright to the camera; vertical cards use the portrait
+  frame.
+- Web and desktop aren't supported.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+The whole workspace is checked with one script:
+
+```sh
+flutter pub get
+tool/check.sh                # format, analyze, tests, iOS and Android builds
+tool/check.sh --no-build     # without the builds
+```
 
 ## License
 
