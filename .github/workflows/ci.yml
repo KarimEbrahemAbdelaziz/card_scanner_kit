@@ -12,8 +12,7 @@ concurrency:
 jobs:
   check:
     name: Format, analyze and test
-    # The golden images were rendered on macOS.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -21,6 +20,8 @@ jobs:
           flutter-version: 3.44.7
           channel: stable
           cache: true
+      # Goldens are rendered here but compared only on macOS (see the
+      # apple job).
       - name: Workspace checks
         run: tool/check.sh --no-build
 
@@ -46,8 +47,8 @@ jobs:
         working-directory: example/android
         run: ./gradlew --console=plain :card_scanner_kit_android:testDebugUnitTest
 
-  ios:
-    name: iOS build
+  apple:
+    name: iOS build and goldens
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +58,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Build the example
+      - name: Golden images (rendered on macOS)
+        run: |
+          (cd packages/card_scanner_kit && flutter test --no-pub test/goldens_test.dart)
+          (cd example && flutter test --no-pub test/goldens_test.dart)
+      - name: Build the example for iOS
         working-directory: example
         run: flutter build ios --debug --no-codesign

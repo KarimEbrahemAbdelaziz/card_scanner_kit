@@ -56,7 +56,8 @@ tool/check.sh --integration <device>  # also scan sample card photos on a device
   (see its README) that fails before your change.
 - **UI changes:** golden tests live in `packages/card_scanner_kit/test` and
   `example/test`. Update them on purpose with
-  `flutter test --update-goldens <file>`, on macOS (CI renders on macOS).
+  `flutter test --update-goldens <file>`, on macOS: goldens are compared
+  only on macOS (CI's macOS job), and other systems just render them.
 - **Protocol changes:** update Dart, Swift, Kotlin and `PROTOCOL.md` together.
 
 ## Commits and pull requests
