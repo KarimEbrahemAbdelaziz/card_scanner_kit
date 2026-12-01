@@ -2,11 +2,14 @@
 # Runs every quality gate for the workspace: toolchain, dependencies, iOS
 # deployment target, formatting, analysis, tests and native builds.
 #
-# Usage: tool/check.sh [--no-build] [--ios-tests]
-#   --no-build   skip the iOS and Android example builds (fast inner loop)
-#   --ios-tests  also run the native XCTests on an iPhone simulator (macOS
-#                only). Uses IOS_SIMULATOR (a UDID) if set, else a booted
-#                iPhone, else an iPhone on the newest runtime.
+# Usage: tool/check.sh [--no-build] [--ios-tests] [--android-tests] [--integration <device>]
+#   --no-build              skip the iOS and Android example builds (fast inner loop)
+#   --ios-tests             also run the native XCTests on an iPhone simulator (macOS
+#                           only). Uses IOS_SIMULATOR (a UDID) if set, else a booted
+#                           iPhone, else an iPhone on the newest runtime.
+#   --android-tests         also run the Kotlin unit tests of the Android plugin (JVM)
+#   --integration <device>  also scan the sample card photos on <device> (an emulator,
+#                           simulator or phone id from `flutter devices`)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,20 +18,29 @@ cd "$ROOT"
 IOS_TARGET="15.1"
 BUILD=1
 IOS_TESTS=0
+ANDROID_TESTS=0
+INTEGRATION_DEVICE=""
 
-for arg in "$@"; do
-  case "$arg" in
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --no-build) BUILD=0 ;;
     --ios-tests) IOS_TESTS=1 ;;
+    --android-tests) ANDROID_TESTS=1 ;;
+    --integration)
+      [[ $# -ge 2 ]] || { echo "--integration needs a device id (see: flutter devices)" >&2; exit 2; }
+      INTEGRATION_DEVICE="$2"
+      shift
+      ;;
     -h | --help)
-      sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
-      echo "Unknown option: $arg (see --help)" >&2
+      echo "Unknown option: $1 (see --help)" >&2
       exit 2
       ;;
   esac
+  shift
 done
 
 if [[ -t 1 ]]; then
@@ -158,6 +170,26 @@ print((booted or [d for _, d in newest[::-1]] or [{"udid": ""}])[0]["udid"])
       fail "XCTests failed (full log: $log)"
     fi
   fi
+fi
+
+# ---------------------------------------------------------------------------
+if [[ "$ANDROID_TESTS" == 1 ]]; then
+  step "Android plugin unit tests (JVM)"
+  (cd example && flutter build apk --config-only >/dev/null)
+  log="$(mktemp -t card_scanner_gradle)"
+  if (cd example/android && ./gradlew --console=plain :card_scanner_plus_android:testDebugUnitTest >"$log" 2>&1); then
+    ok "$(grep -cE " PASSED$" "$log") Kotlin tests passed"
+  else
+    grep -E " FAILED$|^e: " "$log" >&2 || tail -20 "$log" >&2
+    fail "Kotlin tests failed (full log: $log)"
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+if [[ -n "$INTEGRATION_DEVICE" ]]; then
+  step "Sample card photos on $INTEGRATION_DEVICE"
+  (cd example && flutter test integration_test/photo_scan_test.dart -d "$INTEGRATION_DEVICE" --reporter="$reporter")
+  ok "photo scans passed"
 fi
 
 printf '\n%sAll checks passed.%s\n' "$BOLD_GREEN" "$RESET"
