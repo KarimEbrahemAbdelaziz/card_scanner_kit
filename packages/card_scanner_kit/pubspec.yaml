@@ -14,7 +14,7 @@ topics:
   - scanner
   - payments
 screenshots:
-  - description: The ready-made scanner with its card frame and field chips.
+  - description: The ready-made scanner reading a card with a 4-row number.
     path: doc/screenshots/scanner.png
   - description: A scanned card with its details and confidence.
     path: doc/screenshots/result.png

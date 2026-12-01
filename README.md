@@ -26,7 +26,7 @@
 
 <p align="center">
   <img src="website/assets/screenshots/home.png" width="200" alt="Example app home screen">&nbsp;
-  <img src="website/assets/screenshots/scanner.png" width="200" alt="The ready-made scanner">&nbsp;
+  <img src="website/assets/screenshots/scanner.png" width="200" alt="The ready-made scanner reading a card with a 4-row number">&nbsp;
   <img src="website/assets/screenshots/result.png" width="200" alt="A scanned card">&nbsp;
   <img src="website/assets/screenshots/custom.png" width="200" alt="A custom scanner overlay">
 </p>
