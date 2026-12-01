@@ -4,9 +4,11 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 0 of 7 (scaffold).** The workspace, the federated
-> packages and the example app build on iOS and Android, but nothing scans
-> yet. See the [roadmap](#roadmap).
+> **Status: milestone 1 of 7.** The pure-Dart parsing engine
+> ([`card_scanner_plus_core`](packages/card_scanner_plus_core)) reads the
+> number, expiry and name from recognized text, for row, column and 2×2
+> layouts. The camera and the scanner UI come next. See the
+> [roadmap](#roadmap).
 
 ## Highlights
 
@@ -36,7 +38,8 @@ with no network access.
 
 ## Integration
 
-> The API below is the approved design. It lands in milestones 1–4.
+> The API below is the approved design. The parsing engine behind it is done
+> (milestone 1). The scanner itself lands in milestones 2–4.
 
 **1. Add the dependency.** The package isn't published. Reference it by path or
 by your local git URL:
@@ -158,7 +161,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 ## Roadmap
 
 - [x] **0. Scaffold:** workspace, code checks, license, READMEs, check script, example shell
-- [ ] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
+- [x] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
 - [ ] **2. Platform interface:** Pigeon contract and a fake native layer for tests
 - [ ] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition
 - [ ] **4. App-facing API:** controller, view, full-screen page, theme, strings

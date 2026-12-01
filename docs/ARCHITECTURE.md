@@ -159,67 +159,120 @@ A: single row                  B: single column, 4 rows       C: 2 × 2
                                [####]
 ```
 
-1. **Split into digit groups.**
-   - Split every line into groups of 3–6 digits and keep each group's box.
-   - Repair misreads only inside digit runs: O→0, I/l→1, S→5, B→8, Z→2.
+Implemented in `CardNumberExtractor`.
+
+1. **Split into digit groups** (`DigitTokenizer`).
+   - Split every line at spaces and dashes, and keep each group's box. A
+     group's box is estimated from its character offsets in the line, because
+     card digits and spaces have roughly equal widths.
+   - Repair misreads only inside digit groups: O/o/Q/D→0, I/l/i/|/!→1, Z→2,
+     S→5, G/b→6, T→7, B→8, g/q→9. A group made mostly of repaired letters is
+     kept only when the same line has a real digit group.
    - An unspaced 13–19 digit run is also a candidate.
 2. **Clean up box borders.**
-   - Strip `| [ ] ( ) ! I l` at the start or end of a group.
-   - If a group has five digits starting or ending in `1` and its neighbours
-     have four, keep both readings (for example `1####` and `####`). Luhn and
-     the frame voting decide.
-3. **Link neighbouring groups** by geometry:
-   - *Same row:* vertical centres overlap by at least 60%, height is within
-     ±25%, and the gap to the right is small relative to character width.
-   - *Same column:* left edges or centres are aligned, height and width are
-     similar, the groups run top to bottom, and the vertical gap is less than
-     1.5× the group height.
-   - *Next row* (layout C): the next row starts under the first group of the
-     previous row.
-4. **List possible numbers** in reading order (left→right, top→bottom). Keep
-   known groupings only: 4-4-4-4, 4-6-5 (Amex), 4-4-4-4-3, and 13–19 digits.
-5. **Score each candidate:** Luhn (strict mode), then brand and length match,
-   then geometric regularity, then OCR confidence.
-6. **Reject distractors:**
-   - Phone numbers (`+966 …`, `800 …`) and printed chip or manufacturer codes.
-   - The CVV: groups next to SECURITY CODE, CVV or CVC labels are excluded.
-   - A trailing 3-digit group extends the number only if it is aligned with
-     it. If a 16-digit reading already satisfies the brand's length, it wins.
+   - `[ ] ( ) { } < >` and punctuation are dropped at a group's edges. A lone
+     `|` or `1` between groups is ignored.
+   - `| ! I l i 1` at an edge may be a border or a real `1`, so each group
+     keeps up to four readings (for example `|4464|` reads as `144641`,
+     `44641`, `14464` and `4464`). The grouping, the Luhn check and the frame
+     voting decide. Each removed edge character lowers the score slightly.
+3. **Link neighbouring groups** by geometry (`LayoutTolerances`). Horizontal
+   limits are in character or group widths and vertical limits in group
+   heights, so they don't depend on the aspect ratio or the framing.
+   - *Same row:* the groups share at least 60% of the shorter height, heights
+     are within ±25%, and the gap is between −0.5 and 3 character widths.
+     Groups the recognizer returned as separate lines are joined this way.
+   - *Same column:* the lower group starts within 1.5× the group height below
+     the upper one, heights are within ±25%, widths within ±35%, and the left
+     edges or centres are within 30% of the width. The comparison uses each
+     group's box without border characters.
+   - *Grid* (layout C): pairs of neighbouring groups linked as a column, both
+     groups of the pair aligned.
+4. **List possible numbers** in reading order (left→right, top→bottom).
+   - *Rows:* any run of up to 8 groups, as an exact grouping, a grouping with
+     missing spaces (8-4-4, or one unspaced run) or, with a valid Luhn check,
+     any other split of 13–19 digits.
+   - *Columns and grids:* exact groupings only.
+   - Known groupings (`CardGroupings`): 4-4-4-4, 4-6-5 (Amex), 4-6-4
+     (Diners), 4-4-5 and 4-4-4-4-3.
+5. **Validate and score.**
+   - *Strict:* Luhn, and a length the network issues (13–19 digits for an
+     unknown network).
+   - *Lenient:* Luhn, or an exact grouping with a valid length.
+   - *Score:* Luhn 0.35, known network 0.15, grouping 0.15 (exact) or 0.08
+     (merged), regularity of heights and spacing 0.10, recognizer confidence
+     0.25, minus 0.04 per repaired letter and 0.03 per removed border.
+6. **Reject distractors.**
+   - Lines with `+` before a digit, or with TEL, PHONE, CALL, FAX, HOTLINE,
+     MOBILE, WHATSAPP or TOLL, are skipped.
+   - The CVV: groups after a CVV, CVC, CID, CSC or SECURITY CODE label on the
+     same line, and groups of up to 4 digits just right of or below such a
+     label, are excluded.
+   - Small printed codes don't link with the number, because their heights
+     differ.
+   - If the best reading has more than 16 digits and its 16-digit prefix is
+     also acceptable, the 16-digit reading wins.
+
+Measured cost: 30–70 µs per frame on the development machine.
 
 ### 7.2 Expiry date
 
-- Formats `MM/YY`, `MM/YYYY`, `MM-YY`.
-- **Label anchors:** VALID THRU, GOOD THRU, EXP, EXPIRY, EXP. DATE (including
-  labels wrapped over two lines, `EXP.` / `DATE`), VALID FROM, MEMBER SINCE.
-  The value is searched to the right of or below the label.
-- A date with no separator (for example `1025`) counts only next to an
-  expiry label.
-- Without a label: take the latest plausible date, within −1 to +20 years of
-  now.
+Implemented in `ExpiryExtractor`.
+
+- Formats `MM/YY`, `MM/YYYY`, `MM-YY`, with digit repair (`O8/2S` → 08/25).
+- **Expiry labels:** VALID THRU, GOOD THRU, VALID UNTIL, THRU, EXP, EXPIRY,
+  EXPIRES, EXP. DATE, MONTH/YEAR, MM/YY. **Start labels** (dates ignored):
+  VALID FROM, MEMBER SINCE, FROM, SINCE, ISSUED.
+- A date takes the closest label before it on the same line. Otherwise it
+  takes the nearest label it sits to the right of (within 12 label
+  characters) or below (within 2 label heights). The vertical band beside a
+  label is one label height taller on each side, so labels wrapped over two
+  lines (`EXP.` above `DATE`) work.
+- A date with no separator (`1029`) counts only next to an expiry label.
+- A date overlapping a number group is ignored.
+- Dates outside −1 to +20 years of now are ignored.
+- Score: same-line label 0.9, nearby label 0.85, no label 0.6. Ties go to
+  the latest date.
 
 ### 7.3 Cardholder name
 
-- **Candidates:** letters only (A–Z, space, `.` `-` `'`), 2–4 words, at most
-  26 characters (the ISO 7813 limit).
-- **Stoplist:** networks, card tiers, bank names, AUTHORISED SIGNATURE,
-  SECURITY CODE, EXP DATE, website addresses, chip or manufacturer codes.
-- **Position:** scored by distance from the number in any direction, because
-  the name isn't always below it (on column layouts it is often to the right).
+Implemented in `HolderNameExtractor`.
+
+- **Candidates:** Latin letters (plus `.` `-` `'`), 2–5 words, at most 26
+  characters (the ISO/IEC 7813 limit), at least 4 letters. Five words allow
+  names such as `MOHAMMED BIN ALI AL SAUD`. When the recognizer joins the
+  name with a date on one line, the words before the first digit are used.
+- **Stoplist** (`defaultHolderNameStopWords`): networks, card tiers, printed
+  labels and legal text, and bank names. Arabic name particles (`AL`, `BIN`,
+  `ABU`) are deliberately not on it.
+- **Score:** word count, upper case, height similar to the digits (0.4–1.15×),
+  and distance from the number in any direction, measured in group widths
+  and heights. On column layouts the name is often to the right of the
+  number.
 
 ### 7.4 Brand
 
-- IIN ranges and allowed lengths for Visa, Mastercard (including the 2-series),
-  Amex, Discover, JCB, Diners, UnionPay and Maestro.
-- **Mada** BIN table, which takes precedence on co-badged cards.
-- `CardBrandRegistry` lets apps add or override entries without a release.
+- IIN ranges and allowed lengths for Visa, Mastercard (including the
+  2-series), Amex, Discover, JCB, Diners, UnionPay (including 8100–8171) and
+  Maestro. The 622126–622925 co-branded range resolves to UnionPay.
+- **Mada:** the 97 BINs published in Checkout.com's Mada documentation
+  (2025-01-31), at a higher priority, so Mada wins on co-badged Visa and
+  Mastercard cards.
+- Precedence: highest priority, then longest matching prefix, then the rule
+  listed first. `CardBrandRegistry.extend` puts new rules first;
+  `without(brand)` removes a network.
 
 ### 7.5 Voting across frames and completion
 
-- `FieldVoter<T>` keeps a sliding window per field. A field locks after K
-  agreeing reads: number 3 (5 in lenient mode), expiry 3, name 5. All are
-  tunable.
-- `ScanPolicy` completes when the required fields are locked, then waits up to
-  a grace period for optional fields.
+- `FieldVoter<T>` keeps the last 10 reads per field. A field locks once one
+  value appears K times among them: number 3 (5 in lenient mode), expiry 3,
+  name 5 (`VotingThresholds`). A locked value never changes until reset.
+- `CardScanAggregator` records lock times, the average confidence of the
+  agreeing reads and the most common layout, and exposes `ScanProgress` for
+  live UI.
+- `RequiredFieldsPolicy` completes when the required fields (always
+  including the number) are locked, then waits up to a grace period
+  (default 1.5 s) for optional fields.
 
 ## 8. Default UI
 
@@ -256,7 +309,7 @@ A: single row                  B: single column, 4 rows       C: 2 × 2
 
 | Level | What |
 |---|---|
-| Core unit tests | Recorded OCR samples per layout, box-border artifacts, distractors (phone numbers, chip codes, CVV), wrapped labels, strict vs lenient validation |
+| Core unit tests | Synthetic recorded OCR samples per layout (`test/fixtures`, replayed through parser, voting and policy), box-border artifacts, distractors (phone numbers, small codes, CVV), wrapped labels, strict vs lenient validation |
 | Contract | Platform interface against the Pigeon messages |
 | Controller and widgets | `FakeCardScannerPlatform` replays recorded frames; golden tests of the overlay |
 | Native | XCTest runs Vision on generated card images; Android unit tests for the mapping |
