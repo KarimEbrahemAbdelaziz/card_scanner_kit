@@ -40,6 +40,7 @@ final class DigitToken {
   const DigitToken({
     required this.lineIndex,
     required this.box,
+    required this.coreBox,
     required this.charCount,
     required this.confidence,
     required this.readings,
@@ -50,6 +51,12 @@ final class DigitToken {
 
   /// Where the token sits, borders included.
   final NormalizedRect box;
+
+  /// Where the token sits without edge characters that may be box borders.
+  ///
+  /// Used to align stacked groups, where one group's borders may be
+  /// recognized and another's not.
+  final NormalizedRect coreBox;
 
   /// How many characters the token spans, borders included.
   final int charCount;
@@ -188,6 +195,10 @@ final class DigitTokenizer {
       DigitToken(
         lineIndex: lineIndex,
         box: boxOf(start, end),
+        coreBox: boxOf(
+          start + (leadAmbiguous && core.length > 4 ? 1 : 0),
+          end - (trailAmbiguous && core.length > 4 ? 1 : 0),
+        ),
         charCount: core.length,
         confidence: line.confidence,
         readings: readings,

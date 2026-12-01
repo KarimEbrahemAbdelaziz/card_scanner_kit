@@ -56,8 +56,8 @@ final class LayoutTolerances {
 
   /// Whether [lower] sits directly under [upper] in a column.
   bool stacked(DigitToken upper, DigitToken lower) {
-    final a = upper.box;
-    final b = lower.box;
+    final a = upper.coreBox;
+    final b = lower.coreBox;
     if (!_similarHeight(a.height, b.height)) return false;
     final averageHeight = (a.height + b.height) / 2;
     final gap = b.top - a.bottom;
