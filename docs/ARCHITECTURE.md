@@ -128,28 +128,47 @@ event channel   dev.cardscannerplus/scanner/events
 
 ## 5. iOS (AVFoundation + Vision)
 
+Implemented in `card_scanner_plus_ios` (milestone 3).
+
 - **Camera:**
-  - `AVCaptureSession`, back wide-angle camera, continuous autofocus.
-  - Focus and exposure point of interest at the card frame; torch.
-- **Preview:** `CVPixelBuffer` → `FlutterTexture`. The same buffer goes to
-  Vision, so nothing is copied into Dart.
+  - `AVCaptureSession` with the back wide-angle camera. The session preset
+    follows `resolution` (720p, 1080p by default, or 4K).
+  - Continuous autofocus restricted to near range. Focus and exposure points
+    follow the centre of the region of interest; portrait points are
+    converted to the sensor's landscape coordinates.
+  - **Close-focus zoom:** newer iPhones can't focus on a card held close.
+    The session zooms (at most 3×) so a card filling about 80% of the
+    preview width sits beyond the lens's minimum focus distance. This is
+    Apple's barcode-scanning technique, applied to an ID-1 card.
+  - Torch through `setTorch`; it is turned off on stop.
+- **Preview:** BGRA `CVPixelBuffer`s, rotated to portrait by the capture
+  connection (`videoRotationAngle` on iOS 17+, `videoOrientation` before),
+  are served by a `FlutterTexture`, so `quarterTurns` is 0. The same buffer
+  goes to Vision. Nothing is copied into Dart.
 - **Text recognition:** `VNRecognizeTextRequest`:
-  - `.accurate`, `recognitionLanguages = ["en-US"]`.
+  - `.accurate` (or `.fast` on request and when the thermal state is serious
+    or critical), `recognitionLanguages = ["en-US"]`.
   - `usesLanguageCorrection = false`, because language correction damages
     digit runs.
-  - `regionOfInterest` = the card frame plus about 10% padding.
+  - `regionOfInterest` from Dart: the card guide plus 12% padding.
   - Revision 2 is the iOS 15 baseline. Revision 3 is used behind
     `#available(iOS 16, *)`.
+  - Vision boxes (bottom-left origin, relative to the region of interest)
+    are converted to the protocol's boxes (top-left origin, whole image).
 - **Not used:** `DataScannerViewController` (VisionKit). It requires iOS 16.
 - **Backpressure:**
-  - `alwaysDiscardsLateVideoFrames`, and frames are dropped while
-    recognition is busy.
-  - At most about 10 recognitions per second, on a serial queue.
-  - Fall back to `.fast` when the device's thermal state rises.
-- **Lifecycle:** pause in the background, handle session interruptions,
-  release the texture on dispose.
-- **Packaging:** podspec and `Package.swift`, both at iOS 15.1. No
-  third-party pods.
+  - `alwaysDiscardsLateVideoFrames`. A frame is recognized only when the
+    previous recognition has finished and the frame-rate cap (default 10 per
+    second) allows it. Recognition runs on its own serial queue.
+  - Timestamps come from the sample buffers' presentation times.
+- **Lifecycle:** session interruptions (background, camera in use, system
+  pressure) become `interrupted` and `resumed` events. A runtime error sends
+  an `error` event and stops the session; a media-services reset restarts it.
+  Detaching from the engine stops the session and releases the texture.
+- **Packaging:** podspec and `Package.swift`, both at iOS 15.1. Only system
+  frameworks.
+- **Name clash:** the iOS 18 SDK adds `Vision.NormalizedRect`, so the
+  plugin's box type is `NormalizedBox`, matching the Dart name.
 
 ## 6. Android (CameraX + ML Kit)
 
@@ -326,7 +345,7 @@ Implemented in `HolderNameExtractor`.
 | Core unit tests | Synthetic recorded OCR samples per layout (`test/fixtures`, replayed through parser, voting and policy), box-border artifacts, distractors (phone numbers, small codes, CVV), wrapped labels, strict vs lenient validation |
 | Contract | `MethodChannelCardScanner` against mocked channels: every method's arguments and results, every event type, every error code (`PROTOCOL.md`) |
 | Controller and widgets | `FakeCardScannerPlatform` replays recorded frames; golden tests of the overlay |
-| Native | XCTest runs Vision on generated card images; Android unit tests for the mapping |
+| Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android unit tests for the mapping |
 | Device | Manual acceptance on a physical iPhone; Android tested manually later |
 
 `tool/check.sh` runs the toolchain check, the iOS 15.1 target check, format,

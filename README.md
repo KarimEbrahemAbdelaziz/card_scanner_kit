@@ -4,13 +4,10 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 2 of 7.** The pure-Dart parsing engine
-> ([`card_scanner_plus_core`](packages/card_scanner_plus_core)) reads the
-> number, expiry and name from recognized text, for row, column and 2×2
-> layouts. The native contract
-> ([`card_scanner_plus_platform_interface`](packages/card_scanner_plus_platform_interface))
-> is defined and tested. The iOS camera and the scanner UI come next. See the
-> [roadmap](#roadmap).
+> **Status: milestone 3 of 7.** The pure-Dart parsing engine, the native
+> contract and the iOS camera with Vision text recognition are in place. The
+> example app scans cards live on an iPhone, with debug overlays. The
+> app-facing widgets come next (milestone 4). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -40,9 +37,9 @@ with no network access.
 
 ## Integration
 
-> The API below is the approved design. The parsing engine and the native
-> contract behind it are done (milestones 1–2). The scanner itself lands in
-> milestones 3–4.
+> The API below is the approved design. The parsing engine, the native
+> contract and the iOS camera behind it are done (milestones 1–3). The
+> widgets and controller land in milestone 4.
 
 **1. Add the dependency.** The package isn't published. Reference it by path or
 by your local git URL:
@@ -143,12 +140,13 @@ Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 flutter pub get          # resolves the whole workspace (one pubspec.lock)
 tool/check.sh            # toolchain, iOS target, format, analyze, tests, iOS + Android builds
 tool/check.sh --no-build # same, without the native builds
+tool/check.sh --ios-tests # also runs the native XCTests on an iPhone simulator
 ```
 
 Run the example on a device:
 
 ```sh
-cd example && flutter run
+cd example && flutter run --release   # live scan with debug overlays
 ```
 
 > **Keep the repo out of iCloud-synced folders** such as `~/Desktop` or
@@ -166,7 +164,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - [x] **0. Scaffold:** workspace, code checks, license, READMEs, check script, example shell
 - [x] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
 - [x] **2. Platform interface:** channel protocol, message types and a fake native layer for tests
-- [ ] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition
+- [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (on-device acceptance pending)
 - [ ] **4. App-facing API:** controller, view, full-screen page, theme, strings
 - [ ] **5. Android:** CameraX, Flutter texture, ML Kit recognition
 - [ ] **6. Example app:** full showcase UI, debug scanner, sample cards
