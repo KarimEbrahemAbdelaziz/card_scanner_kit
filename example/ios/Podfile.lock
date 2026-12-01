@@ -14,7 +14,7 @@ EXTERNAL SOURCES:
     :path: Flutter
 
 SPEC CHECKSUMS:
-  card_scanner_plus_ios: 358de9a154c6db727dfd23e2584f64dca5519fa4
+  card_scanner_plus_ios: 7c53ea41f91c80e7b9d6e8ce5b2b2e5976007893
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
 
 PODFILE CHECKSUM: f5d3c06cbf737f86e2a0f44981e767a399f1372d

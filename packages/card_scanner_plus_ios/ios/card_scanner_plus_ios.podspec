@@ -21,6 +21,7 @@ texture, with Apple Vision text recognition. No network access.
     'card_scanner_plus_ios_privacy' => ['card_scanner_plus_ios/Sources/card_scanner_plus_ios/PrivacyInfo.xcprivacy']
   }
   s.dependency 'Flutter'
+  s.frameworks       = 'AVFoundation', 'CoreMedia', 'CoreVideo', 'ImageIO', 'Vision'
 
   # Minimum deployment target. Keep in sync with Package.swift and the example app.
   s.platform         = :ios, '15.1'
