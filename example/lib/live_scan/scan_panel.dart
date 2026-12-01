@@ -1,67 +1,17 @@
 import 'package:card_scanner_plus/card_scanner_plus.dart';
 import 'package:flutter/material.dart';
 
+import 'debug_overlay_painter.dart';
 import 'field_tile.dart';
-
-/// Debug switches for the live scan page. Every overlay is off by default,
-/// so scanning shows only the camera and the card guide.
-final class ScanOptions {
-  const ScanOptions({
-    this.showFields = false,
-    this.showLines = false,
-    this.showText = false,
-    this.revealDigits = false,
-    this.fullFrame = false,
-    this.portraitCard = false,
-    this.validation = CardValidation.strict,
-  });
-
-  /// Highlight what the parser picked in the latest frame: the number
-  /// groups, the expiry and the name.
-  final bool showFields;
-
-  /// Outline every recognized line.
-  final bool showLines;
-
-  /// Print the recognized text above each line.
-  final bool showText;
-
-  /// Show the number unmasked while scanning.
-  final bool revealDigits;
-
-  /// Recognize text in the whole image instead of the card guide.
-  final bool fullFrame;
-
-  /// Use a portrait card guide.
-  final bool portraitCard;
-
-  final CardValidation validation;
-
-  ScanOptions copyWith({
-    bool? showFields,
-    bool? showLines,
-    bool? showText,
-    bool? revealDigits,
-    bool? fullFrame,
-    bool? portraitCard,
-    CardValidation? validation,
-  }) => ScanOptions(
-    showFields: showFields ?? this.showFields,
-    showLines: showLines ?? this.showLines,
-    showText: showText ?? this.showText,
-    revealDigits: revealDigits ?? this.revealDigits,
-    fullFrame: fullFrame ?? this.fullFrame,
-    portraitCard: portraitCard ?? this.portraitCard,
-    validation: validation ?? this.validation,
-  );
-}
 
 /// The bottom panel: live field values, diagnostics and debug switches.
 class ScanPanel extends StatelessWidget {
   const ScanPanel({
     required this.progress,
-    required this.options,
-    required this.onOptionsChanged,
+    required this.scanOptions,
+    required this.onScanOptionsChanged,
+    required this.debug,
+    required this.onDebugChanged,
     required this.onReset,
     this.framesPerSecond,
     this.recognitionTime,
@@ -70,16 +20,16 @@ class ScanPanel extends StatelessWidget {
   });
 
   final ScanProgress? progress;
-  final ScanOptions options;
-  final ValueChanged<ScanOptions> onOptionsChanged;
+
+  /// The controller's options: card orientation, region and validation.
+  final CardScanOptions scanOptions;
+  final ValueChanged<CardScanOptions> onScanOptionsChanged;
+  final DebugOptions debug;
+  final ValueChanged<DebugOptions> onDebugChanged;
   final VoidCallback onReset;
   final double? framesPerSecond;
   final Duration? recognitionTime;
   final int? lineCount;
-
-  static const numberColor = Color(0xFF22D3EE);
-  static const expiryColor = Color(0xFFFBBF24);
-  static const nameColor = Color(0xFFA78BFA);
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +43,7 @@ class ScanPanel extends StatelessWidget {
       if (framesPerSecond != null) '${framesPerSecond!.toStringAsFixed(1)} fps',
       if (recognitionTime != null) '${recognitionTime!.inMilliseconds} ms',
       if (lineCount != null) '$lineCount lines',
-      options.validation.name,
+      scanOptions.validation.name,
     ].join(' · ');
 
     return Material(
@@ -117,12 +67,12 @@ class ScanPanel extends StatelessWidget {
                 ].join(' · '),
                 value: digits == null
                     ? null
-                    : options.revealDigits
+                    : debug.revealDigits
                     ? digits.formatted
                     : digits.masked,
                 fraction: number?.fraction ?? 0,
                 locked: number?.isLocked ?? false,
-                color: numberColor,
+                color: DebugOverlayPainter.numberColor,
               ),
               FieldTile(
                 icon: Icons.event_rounded,
@@ -130,7 +80,7 @@ class ScanPanel extends StatelessWidget {
                 value: progress?.expiry.value?.formatted,
                 fraction: progress?.expiry.fraction ?? 0,
                 locked: progress?.expiry.isLocked ?? false,
-                color: expiryColor,
+                color: DebugOverlayPainter.expiryColor,
               ),
               FieldTile(
                 icon: Icons.person_rounded,
@@ -138,7 +88,7 @@ class ScanPanel extends StatelessWidget {
                 value: progress?.holderName.value,
                 fraction: progress?.holderName.fraction ?? 0,
                 locked: progress?.holderName.isLocked ?? false,
-                color: nameColor,
+                color: DebugOverlayPainter.nameColor,
               ),
               const SizedBox(height: 8),
               Row(
@@ -166,48 +116,55 @@ class ScanPanel extends StatelessWidget {
                   children: [
                     FilterChip(
                       label: const Text('Fields'),
-                      selected: options.showFields,
+                      selected: debug.showFields,
                       onSelected: (value) =>
-                          onOptionsChanged(options.copyWith(showFields: value)),
+                          onDebugChanged(debug.copyWith(showFields: value)),
                     ),
                     FilterChip(
                       label: const Text('Lines'),
-                      selected: options.showLines,
+                      selected: debug.showLines,
                       onSelected: (value) =>
-                          onOptionsChanged(options.copyWith(showLines: value)),
+                          onDebugChanged(debug.copyWith(showLines: value)),
                     ),
                     FilterChip(
                       label: const Text('Text'),
-                      selected: options.showText,
-                      onSelected: (value) => onOptionsChanged(
-                        options.copyWith(showText: value, showLines: true),
+                      selected: debug.showText,
+                      onSelected: (value) => onDebugChanged(
+                        debug.copyWith(showText: value, showLines: true),
                       ),
                     ),
                     FilterChip(
                       label: const Text('Digits'),
-                      selected: options.revealDigits,
-                      onSelected: (value) => onOptionsChanged(
-                        options.copyWith(revealDigits: value),
-                      ),
+                      selected: debug.revealDigits,
+                      onSelected: (value) =>
+                          onDebugChanged(debug.copyWith(revealDigits: value)),
                     ),
                     FilterChip(
                       label: const Text('Portrait card'),
-                      selected: options.portraitCard,
-                      onSelected: (value) => onOptionsChanged(
-                        options.copyWith(portraitCard: value),
+                      selected:
+                          scanOptions.cardOrientation ==
+                          CardOrientation.portrait,
+                      onSelected: (value) => onScanOptionsChanged(
+                        scanOptions.copyWith(
+                          cardOrientation: value
+                              ? CardOrientation.portrait
+                              : CardOrientation.landscape,
+                        ),
                       ),
                     ),
                     FilterChip(
                       label: const Text('Full frame'),
-                      selected: options.fullFrame,
-                      onSelected: (value) =>
-                          onOptionsChanged(options.copyWith(fullFrame: value)),
+                      selected: !scanOptions.restrictToGuide,
+                      onSelected: (value) => onScanOptionsChanged(
+                        scanOptions.copyWith(restrictToGuide: !value),
+                      ),
                     ),
                     FilterChip(
                       label: const Text('Lenient'),
-                      selected: options.validation == CardValidation.lenient,
-                      onSelected: (value) => onOptionsChanged(
-                        options.copyWith(
+                      selected:
+                          scanOptions.validation == CardValidation.lenient,
+                      onSelected: (value) => onScanOptionsChanged(
+                        scanOptions.copyWith(
                           validation: value
                               ? CardValidation.lenient
                               : CardValidation.strict,

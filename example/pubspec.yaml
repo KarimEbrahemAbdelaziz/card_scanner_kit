@@ -11,14 +11,13 @@ environment:
 dependencies:
   card_scanner_plus:
     path: ../packages/card_scanner_plus
-  # Temporary: the live scan page talks to the platform directly until the
-  # controller and widgets land in milestone 4.
-  card_scanner_plus_platform_interface:
-    path: ../packages/card_scanner_plus_platform_interface
   flutter:
     sdk: flutter
 
 dev_dependencies:
+  # Only for FakeCardScannerPlatform in widget tests.
+  card_scanner_plus_platform_interface:
+    path: ../packages/card_scanner_plus_platform_interface
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter

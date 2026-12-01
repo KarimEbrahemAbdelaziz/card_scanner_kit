@@ -2,23 +2,19 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:card_scanner_plus/card_scanner_plus.dart';
-import 'package:card_scanner_plus_platform_interface/card_scanner_plus_platform_interface.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-import 'permission_message.dart';
+import 'debug_overlay.dart';
+import 'debug_overlay_painter.dart';
 import 'result_sheet.dart';
-import 'scan_message_view.dart';
 import 'scan_panel.dart';
-import 'scanner_stage.dart';
 
-enum _Phase { starting, permissionDenied, failed, scanning, complete }
-
-/// A minimal live scanner built directly on the platform interface and
-/// [ScanSession], with debug overlays for on-device tuning.
+/// A live scanner for on-device tuning: the library's [CardScannerView]
+/// with a custom overlay that adds debug boxes, and a panel with the votes,
+/// timings and switches.
 ///
-/// Milestone 4 replaces the plumbing here with `CardScannerController` and
-/// `CardScannerView`.
+/// It also shows integration level 2: the page owns a
+/// [CardScannerController] and reacts to its states.
 class LiveScanPage extends StatefulWidget {
   const LiveScanPage({super.key});
 
@@ -27,144 +23,87 @@ class LiveScanPage extends StatefulWidget {
 }
 
 class _LiveScanPageState extends State<LiveScanPage> {
-  final CardScannerPlatform _platform = CardScannerPlatform.instance;
-  StreamSubscription<ScannerEvent>? _events;
+  final _controller = CardScannerController();
+  DebugOptions _debug = const DebugOptions();
 
-  _Phase _phase = _Phase.starting;
-  ScannerPermissionStatus? _permission;
-  CardScannerException? _error;
-  ScannerPreview? _preview;
-
-  ScanOptions _options = const ScanOptions();
-  late ScanSession _session = _newSession();
+  /// The progress to show in the panel; kept while the result sheet is up.
+  ScanProgress? _progress;
   ScanStep? _step;
-  bool _torch = false;
-  bool _interrupted = false;
-
-  NormalizedBox? _sentRegion;
-  bool _regionSent = false;
   final Queue<Duration> _frameTimes = Queue();
   double? _fps;
+  bool _showingResult = false;
 
   @override
   void initState() {
     super.initState();
-    _events = _platform.events.listen(_onEvent);
-    unawaited(_start());
+    _controller.addListener(_onChanged);
   }
 
   @override
   void dispose() {
-    unawaited(_events?.cancel());
-    unawaited(_platform.stop());
+    _controller
+      ..removeListener(_onChanged)
+      ..dispose();
     super.dispose();
   }
 
-  ScanSession _newSession() =>
-      ScanSession(parser: CardTextParser(validation: _options.validation));
-
-  Future<void> _start() async {
+  void _onChanged() {
+    final state = _controller.value;
     setState(() {
-      _phase = _Phase.starting;
-      _error = null;
-    });
-    try {
-      var status = await _platform.checkPermission();
-      if (status.canRequest) status = await _platform.requestPermission();
-      if (!mounted) return;
-      if (status != ScannerPermissionStatus.granted) {
-        setState(() {
-          _phase = _Phase.permissionDenied;
-          _permission = status;
-        });
-        return;
+      _progress = state.progress ?? _progress;
+      if (state case CardScanScanning(
+        :final lastStep?,
+      ) when !identical(lastStep, _step)) {
+        _step = lastStep;
+        _countFrame(lastStep.frame.timestamp);
       }
-      final preview = await _platform.start(const ScannerConfig());
-      if (!mounted) return;
-      setState(() {
-        _preview = preview;
-        _phase = _Phase.scanning;
-        _regionSent = false;
-        _torch = false;
-      });
-    } on CardScannerException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _phase = _Phase.failed;
-        _error = error;
-      });
+    });
+    if (state case CardScanCompleted(:final card) when !_showingResult) {
+      unawaited(_showResult(card));
     }
   }
 
-  void _onEvent(ScannerEvent event) {
-    if (!mounted) return;
-    switch (event) {
-      case RecognizedTextEvent(:final frame):
-        _onFrame(frame);
-      case ScannerInterruptedEvent():
-        setState(() => _interrupted = true);
-      case ScannerResumedEvent():
-        setState(() => _interrupted = false);
-      case ScannerErrorEvent(:final error):
-        setState(() {
-          _phase = _Phase.failed;
-          _error = error;
-        });
-    }
-  }
-
-  void _onFrame(RecognizedTextFrame frame) {
-    if (_phase != _Phase.scanning) return;
-    _frameTimes.addLast(frame.timestamp);
+  void _countFrame(Duration timestamp) {
+    _frameTimes.addLast(timestamp);
     while (_frameTimes.length > 1 &&
-        frame.timestamp - _frameTimes.first > const Duration(seconds: 2)) {
+        timestamp - _frameTimes.first > const Duration(seconds: 2)) {
       _frameTimes.removeFirst();
     }
-    final span = frame.timestamp - _frameTimes.first;
-    final step = _session.add(frame);
-    setState(() {
-      _step = step;
-      _fps = span > Duration.zero
-          ? (_frameTimes.length - 1) * 1000 / span.inMilliseconds
-          : null;
-    });
-    if (step.card case final card?) unawaited(_complete(card));
+    final span = timestamp - _frameTimes.first;
+    _fps = span > Duration.zero
+        ? (_frameTimes.length - 1) * 1000 / span.inMilliseconds
+        : null;
   }
 
-  Future<void> _complete(ScannedCard card) async {
-    setState(() => _phase = _Phase.complete);
-    unawaited(HapticFeedback.mediumImpact());
-    await _platform.setPaused(paused: true);
-    if (!mounted) return;
+  Future<void> _showResult(ScannedCard card) async {
+    _showingResult = true;
     final again = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => ResultSheet(card: card),
     );
+    _showingResult = false;
     if (!mounted) return;
     if (again ?? true) {
-      _reset();
-      await _platform.setPaused(paused: false);
+      await _reset();
     } else {
       Navigator.of(context).pop();
     }
   }
 
-  void _reset() {
+  Future<void> _reset() {
     setState(() {
-      _session = _newSession();
+      _progress = null;
       _step = null;
-      _phase = _Phase.scanning;
     });
+    return _controller.reset();
   }
 
   Future<void> _toggleTorch() async {
-    final enabled = !_torch;
     try {
-      await _platform.setTorch(enabled: enabled);
-      setState(() => _torch = enabled);
-    } on CardScannerException catch (error) {
+      await _controller.toggleTorch();
+    } on CardScanError catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message ?? 'The torch is not available')),
@@ -172,86 +111,67 @@ class _LiveScanPageState extends State<LiveScanPage> {
     }
   }
 
-  void _setOptions(ScanOptions options) {
-    final validationChanged = options.validation != _options.validation;
-    setState(() {
-      _options = options;
-      if (validationChanged) {
-        _session = _newSession();
+  void _setScanOptions(CardScanOptions options) {
+    final votesReset = options.changesVotingFrom(_controller.options);
+    _controller.options = options;
+    if (votesReset) {
+      setState(() {
+        _progress = _controller.value.progress;
         _step = null;
-      }
-    });
-  }
-
-  /// Sends the region of interest after layout, whenever it changes.
-  void _syncRegion(NormalizedBox? region) {
-    if (_phase != _Phase.scanning) return;
-    if (_regionSent && region == _sentRegion) return;
-    _regionSent = true;
-    _sentRegion = region;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(
-        _platform.setRegionOfInterest(region).catchError((Object _) {}),
-      );
-    });
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final state = _controller.value;
     return Scaffold(
       backgroundColor: Colors.black,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         title: const Text('Live scan'),
         actions: [
-          if (_preview?.hasTorch ?? false)
+          if (_controller.hasTorch)
             IconButton(
-              tooltip: _torch ? 'Turn torch off' : 'Turn torch on',
-              onPressed: _phase == _Phase.scanning ? _toggleTorch : null,
+              tooltip: _controller.isTorchOn
+                  ? 'Turn torch off'
+                  : 'Turn torch on',
+              onPressed: state is CardScanScanning ? _toggleTorch : null,
               icon: Icon(
-                _torch
+                _controller.isTorchOn
                     ? Icons.flashlight_on_rounded
                     : Icons.flashlight_off_rounded,
               ),
             ),
         ],
       ),
-      body: switch (_phase) {
-        _Phase.starting => const Center(child: CircularProgressIndicator()),
-        _Phase.permissionDenied => ColoredBox(
-          color: colors.surface,
-          child: PermissionMessage(
-            status: _permission,
-            onRetry: _start,
-            onOpenSettings: () => unawaited(_platform.openAppSettings()),
+      body: Column(
+        children: [
+          Expanded(
+            child: CardScannerView(
+              controller: _controller,
+              overlayBuilder: (context, state, cardRect) => DebugOverlay(
+                controller: _controller,
+                state: state,
+                cardRect: cardRect,
+                options: _debug,
+              ),
+            ),
           ),
-        ),
-        _Phase.failed => ColoredBox(
-          color: colors.surface,
-          child: ScanMessageView(
-            icon: Icons.videocam_off_rounded,
-            title: 'The camera could not start',
-            message: _error?.message ?? _error?.code.name ?? 'Unknown error',
-            actionLabel: 'Try again',
-            onAction: _start,
+          ScanPanel(
+            progress: _progress,
+            scanOptions: _controller.options,
+            onScanOptionsChanged: _setScanOptions,
+            debug: _debug,
+            onDebugChanged: (debug) => setState(() => _debug = debug),
+            onReset: () => unawaited(_reset()),
+            framesPerSecond: _fps,
+            recognitionTime: _step?.frame.recognitionTime,
+            lineCount: _step?.lines.length,
           ),
-        ),
-        _Phase.scanning || _Phase.complete => ScannerStage(
-          preview: _preview!,
-          progress: _step?.progress ?? _session.progress,
-          step: _step,
-          options: _options,
-          interrupted: _interrupted,
-          framesPerSecond: _fps,
-          onOptionsChanged: _setOptions,
-          onReset: _reset,
-          onRegionOfInterest: _syncRegion,
-        ),
-      },
+        ],
+      ),
     );
   }
 }

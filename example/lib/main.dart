@@ -6,7 +6,7 @@ void main() => runApp(const ExampleApp());
 
 /// Root of the example app.
 ///
-/// Milestone 3 adds a live scanner with debug overlays. The full showcase
+/// Opens the library's scanner and a debug live scan. The full showcase
 /// (custom UI demo, photo scanning, settings) arrives in milestone 6.
 class ExampleApp extends StatelessWidget {
   const ExampleApp({super.key});

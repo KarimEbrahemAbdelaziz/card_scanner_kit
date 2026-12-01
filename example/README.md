@@ -2,9 +2,9 @@
 
 Showcase and device-testing app for `card_scanner_plus`.
 
-> Status: milestone 3. A live scanner with debug overlays, built directly on
-> the platform interface and `ScanSession`. The full showcase arrives in
-> milestone 6.
+> Status: milestone 4. The library's full-screen scanner, and a live scanner
+> with debug tools built on `CardScannerController` and `CardScannerView`.
+> The full showcase arrives in milestone 6.
 
 ## Run on an iPhone
 
@@ -16,14 +16,20 @@ flutter run --release -d <your iPhone>   # or open ios/Runner.xcworkspace in Xco
 The project uses automatic signing. If Xcode asks, choose your team under
 **Runner → Signing & Capabilities**. The first launch asks for camera access.
 
-## Live scan
+## Scan a card
 
-Tap **Scan a card** and fit the card inside the frame. Each field locks once
-enough frames agree (number 3, expiry 3, name 5), then the result sheet shows
-the card. The number is masked unless you choose to reveal it.
+**Scan a card** opens `CardScanner.scan`, the library's own page, exactly as
+an app gets it. Fit the card inside the frame: each field's chip turns green
+once enough frames agree (number 3, expiry 3, name 5), the frame turns green
+when the number is confirmed, and the page closes with the card. The result
+sheet masks the number unless you choose to reveal it.
 
-Scanning shows only the camera and the card guide. The debug overlays below
-are off until you switch them on in the bottom panel.
+## Live scan with debug tools
+
+Integration level 2: a `CardScannerView` whose custom overlay draws the
+library's `CardScannerOverlay` plus debug boxes, with a bottom panel showing
+the votes, timings and switches. The debug overlays are off until you switch
+them on.
 
 | Control | What it does |
 |---|---|
@@ -32,10 +38,10 @@ are off until you switch them on in the bottom panel.
 | **Lines** | Outlines every line Vision recognized |
 | **Text** | Prints the recognized text above each line, to see misreads such as `14464` for a boxed `4464` |
 | **Digits** | Shows the number unmasked while scanning |
-| **Portrait card** | Switches the guide to a vertical card |
-| **Full frame** | Recognizes text in the whole image instead of the guide |
-| **Lenient** | Accepts numbers that fail the Luhn check but have an exact grouping (5 agreeing frames) |
-| **Reset** | Forgets the votes so far |
+| **Portrait card** | Switches the guide to a vertical card (`CardScanOptions.cardOrientation`) |
+| **Full frame** | Recognizes text in the whole image instead of the guide (`restrictToGuide: false`) |
+| **Lenient** | Accepts numbers that fail the Luhn check but have an exact grouping, 5 agreeing frames (`validation`) |
+| **Reset** | Forgets the votes so far (`controller.reset()`) |
 
 The footer shows frames per second, recognition time per frame and the line
 count.
@@ -45,7 +51,7 @@ Card data is never saved or logged.
 ## Tests
 
 ```sh
-flutter test   # widget tests drive the page with FakeCardScannerPlatform
+flutter test   # widget tests drive both flows with FakeCardScannerPlatform
 ```
 
 ## Planned screens (milestone 6)
@@ -53,7 +59,6 @@ flutter test   # widget tests drive the page with FakeCardScannerPlatform
 | Screen | Purpose |
 |---|---|
 | Home | Card illustration; actions for scanning, scanning from a photo, the custom UI demo and the debug scanner |
-| Default scanner | The library's own page, exactly as an app gets it |
 | Custom scanner demo | `CardScannerView` with an app-defined overlay |
 | Debug scanner | Grows out of the live scan page: group links, the layout found and votes per field |
 | Result | The scan rendered as a card: masked number with a reveal toggle, expiry, name, brand, layout and confidence |

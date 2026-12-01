@@ -1,5 +1,6 @@
+import 'package:card_scanner_plus_example/live_scan/debug_overlay_painter.dart';
 import 'package:card_scanner_plus_example/live_scan/live_scan_page.dart';
-import 'package:card_scanner_plus_example/live_scan/scan_overlay_painter.dart';
+import 'package:card_scanner_plus_example/live_scan/result_sheet.dart';
 import 'package:card_scanner_plus_platform_interface/testing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +77,7 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(find.text('Card scanned'), findsOneWidget);
+    expect(find.byType(ResultSheet), findsOneWidget);
     expect(find.text('•••• •••• •••• 4242'), findsWidgets);
     expect(find.text('JANE DOE'), findsWidgets);
     expect(find.text('08/29'), findsWidgets);
@@ -88,7 +89,7 @@ void main() {
 
     await tester.tap(find.text('Scan again'));
     await tester.pumpAndSettle();
-    expect(find.text('Card scanned'), findsNothing);
+    expect(find.byType(ResultSheet), findsNothing);
     expect(fake.isPaused, isFalse);
   });
 
@@ -104,29 +105,63 @@ void main() {
   testWidgets('hides the debug boxes until they are switched on', (
     tester,
   ) async {
-    ScanOverlayPainter overlay() => tester
+    DebugOverlayPainter overlay() => tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((paint) => paint.painter)
-        .whereType<ScanOverlayPainter>()
+        .whereType<DebugOverlayPainter>()
         .single;
 
     await pumpPage(tester);
     fake.emitLines(_front);
     await tester.pump();
     await tester.pump();
-    expect(overlay().step?.result.number, isNotNull);
-    expect(overlay().showFields, isFalse);
-    expect(overlay().showLines, isFalse);
-    expect(overlay().showText, isFalse);
+    expect(overlay().step.result.number, isNotNull);
+    expect(overlay().options.showFields, isFalse);
+    expect(overlay().options.showLines, isFalse);
+    expect(overlay().options.showText, isFalse);
 
     await tester.tap(find.widgetWithText(FilterChip, 'Fields'));
     await tester.pump();
-    expect(overlay().showFields, isTrue);
+    expect(overlay().options.showFields, isTrue);
 
     await tester.tap(find.widgetWithText(FilterChip, 'Text'));
     await tester.pump();
-    expect(overlay().showText, isTrue);
-    expect(overlay().showLines, isTrue, reason: 'text needs the line outlines');
+    expect(overlay().options.showText, isTrue);
+    expect(
+      overlay().options.showLines,
+      isTrue,
+      reason: 'text needs the line outlines',
+    );
+  });
+
+  testWidgets('changes the scan options from the panel', (tester) async {
+    await pumpPage(tester);
+    final landscape = fake.regionOfInterest!;
+
+    await tester.ensureVisible(
+      find.widgetWithText(FilterChip, 'Portrait card'),
+    );
+    await tester.tap(find.widgetWithText(FilterChip, 'Portrait card'));
+    await tester.pump();
+    await tester.pump();
+    expect(fake.regionOfInterest!.height, greaterThan(landscape.height));
+
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Full frame'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Full frame'));
+    await tester.pump();
+    await tester.pump();
+    expect(fake.regionOfInterest, isNull);
+
+    fake.emitLines(_front);
+    await tester.pump();
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Lenient'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Lenient'));
+    await tester.pump();
+    expect(
+      find.text('•••• •••• •••• 4242'),
+      findsNothing,
+      reason: 'votes reset',
+    );
   });
 
   testWidgets('explains a permanently denied permission', (tester) async {
@@ -144,8 +179,7 @@ void main() {
       'No camera',
     );
     await pumpPage(tester);
-    expect(find.text('The camera could not start'), findsOneWidget);
-    expect(find.text('No camera'), findsOneWidget);
+    expect(find.text('Camera unavailable'), findsOneWidget);
 
     fake.startError = null;
     await tester.tap(find.text('Try again'));
