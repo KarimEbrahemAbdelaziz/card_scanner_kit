@@ -4,10 +4,10 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 3 of 7.** The pure-Dart parsing engine, the native
-> contract and the iOS camera with Vision text recognition are in place. The
-> example app scans cards live on an iPhone, with debug overlays. The
-> app-facing widgets come next (milestone 4). See the [roadmap](#roadmap).
+> **Status: milestone 4 of 7.** The parsing engine, the native contract, the
+> iOS camera with Vision text recognition and the app-facing API (full-screen
+> scanner, controller, embeddable view, theme, strings) are in place and run
+> on an iPhone. Android comes next (milestone 5). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -37,9 +37,8 @@ with no network access.
 
 ## Integration
 
-> The API below is the approved design. The parsing engine, the native
-> contract and the iOS camera behind it are done (milestones 1–3). The
-> widgets and controller land in milestone 4.
+> Everything below works on iOS today. The Android camera arrives in
+> milestone 5; until then Android builds but can't scan.
 
 **1. Add the dependency.** The package isn't published. Reference it by path or
 by your local git URL:
@@ -76,8 +75,14 @@ switch (outcome) {
 }
 ```
 
+Pass `CardScanOptions` to require fields, set a timeout, reject expired cards
+or switch to lenient validation. Style the UI with the `CardScannerTheme` theme
+extension and translate it with `CardScannerStrings`.
+
 For your own screen around the scanner, use `CardScannerView` with a
-`CardScannerController`. For photos, use `CardScanner.scanImage(bytes)`.
+`CardScannerController`. For photos, use `CardScanner.scanImage(bytes)`. The
+[package README](packages/card_scanner_plus/README.md) documents all three
+levels.
 
 ### Xcode 27 and iOS deployment targets
 
@@ -146,7 +151,7 @@ tool/check.sh --ios-tests # also runs the native XCTests on an iPhone simulator
 Run the example on a device:
 
 ```sh
-cd example && flutter run --release   # live scan with debug overlays
+cd example && flutter run --release   # library scanner and debug live scan
 ```
 
 > **Keep the repo out of iCloud-synced folders** such as `~/Desktop` or
@@ -165,7 +170,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - [x] **1. Core:** parsers, number layouts, box-border cleanup, expiry labels, names, Mada table, voting
 - [x] **2. Platform interface:** channel protocol, message types and a fake native layer for tests
 - [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (verified on an iPhone)
-- [ ] **4. App-facing API:** controller, view, full-screen page, theme, strings
+- [x] **4. App-facing API:** controller, view, full-screen page, theme, strings, golden tests
 - [ ] **5. Android:** CameraX, Flutter texture, ML Kit recognition
 - [ ] **6. Example app:** full showcase UI, debug scanner, sample cards
 - [ ] **7. Hardening:** on-device tuning, performance, docs, `v0.1.0`

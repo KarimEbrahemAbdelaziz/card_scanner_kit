@@ -49,6 +49,8 @@ logic lives once in Dart.
 
 ## 3. Public API (app-facing)
 
+Implemented in `card_scanner_plus` (milestone 4).
+
 ```dart
 // Level 1: ready-made full-screen scanner
 final CardScanOutcome outcome = await CardScanner.scan(context, options: CardScanOptions.standard);
@@ -61,12 +63,17 @@ switch (outcome) {
 // Level 2: the scanner inside your own screen
 final controller = CardScannerController(options: …);   // ValueListenable<CardScanState>
 CardScannerView(controller: controller, overlayBuilder: (context, state, cardRect) => …);
-controller.start() / pause() / resume() / setTorch(true) / dispose();
+controller.start() / pause() / resume() / reset() / stop() / setTorch(true) / dispose();
 
 // Level 3: headless
-await CardScanner.scanImage(bytes);
+await CardScanner.scanImage(bytes);                      // → CardScanOutcome
 const CardTextParser().parse(lines);                     // from core
 ```
+
+Layers inside the package: `src/application` (options, states, errors,
+outcomes, `ScanSession`, `CardScannerController`) has no widgets;
+`src/presentation` (view, overlay, page, theme, strings, geometry) depends on
+it, never the reverse. `CardScanner` is the entry point over both.
 
 **Models**
 
@@ -77,23 +84,53 @@ const CardTextParser().parse(lines);                     // from core
   - `brand`, `layout` (`row` | `column` | `grid`), and a confidence per field
   - `toString()` masks the number.
 - **`CardScanOptions`:**
-  - required and optional fields, plus a grace period for optional fields
-  - timeout, `acceptExpired`
+  - `requiredFields` (the number is always required), `optionalFields`,
+    `gracePeriod` (1.5 s), or a custom `policy`
+  - `timeout` (none by default), `acceptExpired` (true by default)
   - `validation`: `strict` (Luhn plus brand and length, the default) or
-    `lenient` (no Luhn, but correct grouping and 5 agreeing frames)
-  - haptics, `secureScreen` (Android `FLAG_SECURE`)
-- **`CardScanState`** is sealed: Idle, RequestingPermission, Starting,
-  Scanning(partial), Paused, Completed(card), Failed(error).
-- **`CardScanError`** is sealed: permissionDenied, permissionRestricted,
-  cameraUnavailable, timeout, unsupported, unknown.
-- **`CardScannerTheme`** (a `ThemeExtension`) and **`CardScannerStrings`**
+    `lenient` (no Luhn, but correct grouping and 5 agreeing frames);
+    `brands`, `thresholds`
+  - `cardOrientation` (landscape or portrait guide), `restrictToGuide`
+    (region of interest)
+  - `haptics`, `secureScreen` (Android `FLAG_SECURE`), `resolution`,
+    `recognitionMode`, `maxFramesPerSecond`
+- **`CardScanState`** is sealed: `CardScanIdle`, `CardScanRequestingPermission`,
+  `CardScanStarting`, `CardScanScanning` (preview, progress, last frame,
+  interrupted), `CardScanPaused`, `CardScanCompleted` (card),
+  `CardScanFailed` (error). `preview` is set whenever the camera runs.
+- **`CardScanError`** is sealed: `CardScanPermissionDenied` (`permanently`),
+  `CardScanPermissionRestricted`, `CardScanCameraUnavailable`,
+  `CardScanTimeout`, `CardScanCardExpired` (from `acceptExpired`),
+  `CardScanNotFound` and `CardScanInvalidImage` (photos only),
+  `CardScanUnsupported`, `CardScanUnknownError`.
+- **`CardScannerTheme`** (a `ThemeExtension`; every value optional, the
+  widget's theme beats the app theme's) and **`CardScannerStrings`**
   (English defaults, every string can be overridden).
+
+**Controller rules**
+
+- `start()` checks permission and asks only when the system still can, then
+  starts the camera with the current region of interest. Calling it again
+  restarts with fresh votes. Failures become `CardScanFailed`; nothing
+  throws.
+- A completed scan, a timeout and an expired card pause recognition but keep
+  the camera running, so `reset()` scans again instantly. Camera and
+  permission failures release the camera; `start()` tries again.
+- The timeout counts scanning time only: it restarts after a pause, a reset
+  or a camera interruption.
+- Changing options that affect parsing or voting forgets the votes; the
+  orientation and region apply immediately; camera settings apply at the
+  next `start()`.
+- A slow `start()` checks a generation counter after every `await`, so a
+  `stop()` or `dispose()` in the meantime wins.
 
 **Extension points (open/closed)**
 
 - `CardBrandRegistry`: add or override networks and BIN ranges (Mada is built in).
 - `FieldExtractor` and `CardTextParser`: replace or add extractors.
-- `ScanPolicy`: decides when a scan is complete.
+- `ScanPolicy`: decides when a scan is complete (`CardScanOptions.policy`).
+- `overlayBuilder`, with `CardScannerOverlay` and `PreviewGeometry` as
+  building blocks.
 - `CardScannerPlatform.instance`: swap in a fake for tests.
 
 ## 4. Native ↔ Dart contract (plain channels, Swift + Kotlin)
@@ -309,17 +346,35 @@ Implemented in `HolderNameExtractor`.
 
 ## 8. Default UI
 
+Implemented in milestone 4 (`CardScannerPage`, `CardScannerView`,
+`CardScannerOverlay`).
+
 - **Layout:**
-  - Camera preview with an ID-1 card cutout (85.60 × 53.98 mm) and animated
-    corners.
-  - Live chips for detected fields, a hint, and torch and close buttons.
-  - A permission-denied state with an "open Settings" callback.
-- **Vertical cards:** a toggle switches the guide frame between landscape and
-  portrait.
-- **Behaviour:** works right-to-left; screen-reader labels and announcements
-  when a field locks; optional haptics.
-- **Customization:** everything can be overridden through `overlayBuilder`,
-  `CardScannerTheme` and `CardScannerStrings`.
+  - Camera preview covering the screen, with an ID-1 card cutout
+    (85.60 × 53.98 mm) centred at 40% of the height.
+  - Corners animate as the scan progresses: they grow when a number is seen,
+    then turn green when it is confirmed. Implicit animations only (no
+    endless loops), switched off when the platform asks to reduce motion.
+  - A hint pill and a chip per field under the cutout. The number chip shows
+    only the last four digits.
+  - Top bar on the page: close, title, orientation toggle, torch (only when
+    the camera has one).
+- **Failures:** missing permission ("Allow camera", or "Open Settings" after a
+  permanent denial), restricted camera, busy camera, timeout, expired card
+  and unknown errors each show a card with the right action. After the user
+  allows camera access in Settings and comes back, scanning starts on its own.
+- **Outcome rules (page):** success closes after 400 ms on the green frame;
+  closing while scanning is a cancellation; closing while a failure shows
+  returns that failure; a timeout closes at once with the failure. System
+  back behaves like the close button.
+- **Vertical cards:** the orientation toggle switches the guide frame between
+  landscape and portrait and updates the region of interest.
+- **Behaviour:** works right to left (digits and dates stay left to right);
+  screen-reader labels on the frame, chips and buttons; the hint is a live
+  region; each confirmed field and the completed scan are announced with
+  `SemanticsService.sendAnnouncement`; optional haptics on success.
+- **Customization:** `overlayBuilder`, `CardScannerTheme` (13 values) and
+  `CardScannerStrings`.
 
 ## 9. Example app
 
@@ -344,7 +399,7 @@ Implemented in `HolderNameExtractor`.
 |---|---|
 | Core unit tests | Synthetic recorded OCR samples per layout (`test/fixtures`, replayed through parser, voting and policy), box-border artifacts, distractors (phone numbers, small codes, CVV), wrapped labels, strict vs lenient validation |
 | Contract | `MethodChannelCardScanner` against mocked channels: every method's arguments and results, every event type, every error code (`PROTOCOL.md`) |
-| Controller and widgets | `FakeCardScannerPlatform` replays recorded frames; golden tests of the overlay |
+| Controller and widgets | `FakeCardScannerPlatform` drives the controller (every state, timeout with `fake_async`, races), the view, the page and every outcome; golden tests of the page in each state (`test/goldens`) |
 | Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android unit tests for the mapping |
 | Device | Manual acceptance on a physical iPhone; Android tested manually later |
 
