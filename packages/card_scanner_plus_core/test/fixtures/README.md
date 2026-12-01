@@ -37,7 +37,7 @@ history.
 ```
 
 `frames` is the `OcrFrame.toJson` shape, so frames captured with the example
-app's debug scanner (milestone 6) can be dropped in.
+app's debug scanner can be dropped in.
 
 ## Adding a device recording
 

@@ -4,8 +4,8 @@ The package your app depends on. It provides the public API, the scanner
 controller and the default UI, and endorses the iOS and Android
 implementations.
 
-> Status: milestone 4. The full API below is implemented and tested. iOS is
-> verified on an iPhone; Android arrives in milestone 5.
+> Version 0.1.0. Verified on an iPhone with real cards, and on the Android
+> emulator with photos and the live camera pipeline.
 
 Setup steps (Info.plist, Podfile) are in the [root README](../../README.md).
 

@@ -14,7 +14,9 @@ code only runs the camera and recognizes text; the card is parsed in Dart.
 - Nothing to add to the app: the plugin declares the `CAMERA` permission
   (asked for at runtime) and marks the camera as optional, so devices without
   one can still install the app and scan photos.
-- About 4 MB per ABI for the bundled ML Kit model.
+- About 11 MB per CPU architecture for ML Kit's bundled recognizer. Ship an
+  App Bundle (`flutter build appbundle`) so each device downloads only its
+  own architecture.
 
 ## How it works
 
@@ -26,7 +28,8 @@ code only runs the camera and recognizes text; the card is parsed in Dart.
 | Text recognition | ML Kit `text-recognition` 16 with the bundled Latin model: offline, no Play Services download. Each line of each block becomes one protocol line |
 | Region of interest | ML Kit has none, so the frame is cropped to the region (the card guide plus padding) and rotated upright in one `Bitmap.createBitmap`. Boxes are mapped back to the whole upright image |
 | Focus | Focus and exposure metering on the centre of the region of interest, without auto-cancel |
-| Smoothness | `STRATEGY_KEEP_ONLY_LATEST` with `RGBA_8888` frames. Recognition runs on the analysis thread, so frames arriving meanwhile are dropped, and a limiter keeps to `maxFramesPerSecond` by the frames' sensor timestamps |
+| Close focus | Phones with large sensors can't focus on a card held close. As on iOS, the camera zooms in (at most 3×) so a card filling about 80% of the preview sits beyond the lens's minimum focus distance, computed from the camera's characteristics (`CloseFocusZoom`) |
+| Smoothness | `STRATEGY_KEEP_ONLY_LATEST` with `RGBA_8888` frames copied into a reused bitmap. Recognition runs on the analysis thread, so frames arriving meanwhile are dropped, and a limiter keeps to `maxFramesPerSecond` by the frames' sensor timestamps |
 | Camera errors | "Camera in use" and other recoverable CameraX errors become `interrupted` / `resumed`. Fatal ones (disabled by policy, Do Not Disturb, stream configuration) send an `error` event and stop the session |
 | Permission | `notDetermined` until the plugin first asks (remembered in shared preferences), then `denied` while Android still shows the prompt and `permanentlyDenied` after "Don't ask again" |
 | Secure screen | `FLAG_SECURE` on the activity window while a session that asked for it runs; an app's own flag is left alone |
@@ -47,8 +50,8 @@ code only runs the camera and recognizes text; the card is parsed in Dart.
 ## Tests
 
 JVM unit tests cover the wire types, the coordinate math for every rotation,
-the permission states, EXIF orientations, the frame-rate limiter and the
-camera error rules:
+the permission states, EXIF orientations, the frame-rate limiter, the
+camera error rules and the close-focus zoom:
 
 ```sh
 tool/check.sh --android-tests                     # from the repo root
@@ -67,10 +70,12 @@ adb shell pm grant dev.cardscannerplus.card_scanner_plus_example android.permiss
 flutter test integration_test/camera_session_test.dart -d emulator-5554 --no-uninstall
 ```
 
-## Not yet
+## Release builds
 
-- **Close-focus zoom:** iOS zooms in so a card held close stays in focus;
-  Android doesn't yet (milestone 7).
+ML Kit creates its components by reflection, and R8 (full mode, the default
+since AGP 8) strips the constructors it needs, so text recognition fails in
+shrunk release builds. The plugin ships consumer rules
+(`android/consumer-rules.pro`) that keep them; apps need nothing extra.
 
 ## License
 

@@ -4,7 +4,6 @@
 /// because `card_scanner_plus` endorses it as the default iOS implementation.
 ///
 /// The Dart side is `MethodChannelCardScanner` in
-/// `card_scanner_plus_platform_interface`. The native channel handlers and
-/// the camera + Vision pipeline land in milestone 3 — see
-/// `docs/ARCHITECTURE.md`.
+/// `card_scanner_plus_platform_interface`; the Swift side (AVFoundation and
+/// Vision) is in `ios/`. See this package's README.
 library;

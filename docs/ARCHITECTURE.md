@@ -221,6 +221,10 @@ Implemented in `card_scanner_plus_android` (milestone 5).
   - Focus and exposure metering on the centre of the region of interest
     (converted to buffer coordinates), without auto-cancel.
   - Torch through `CameraControl.enableTorch`; unbinding turns it off.
+  - **Close-focus zoom,** as on iOS: from the minimum focus distance, focal
+    length and sensor size (`CameraInfo.cameraCharacteristics`), zoom so a
+    card filling 80% of the preview's short side is in focus; at most 3×,
+    never for fixed-focus or uncalibrated lenses.
 - **Preview:** a Flutter `SurfaceProducer`. With Impeller it is backed by an
   `ImageReader` that shows the raw sensor-oriented buffer, so `start` reports
   the buffer size and `quarterTurns` = sensor rotation ÷ 90 and Dart rotates
@@ -228,7 +232,8 @@ Implemented in `card_scanner_plus_android` (milestone 5).
   camera's transform, so `start` reports the upright size and 0 turns. Both
   were checked on the emulator. When the engine recreates the surface (after
   the background), the session asks CameraX for a new surface request.
-- **Analysis:** `STRATEGY_KEEP_ONLY_LATEST`, `RGBA_8888`. Recognition runs
+- **Analysis:** `STRATEGY_KEEP_ONLY_LATEST`, `RGBA_8888`, copied into a
+  reused bitmap (no full-size allocation per frame). Recognition runs
   on the single analysis thread, so frames that arrive meanwhile are dropped;
   `FrameRateLimiter` caps it at `maxFramesPerSecond` by sensor timestamps.
 - **Region of interest:** ML Kit has none. The upright region is converted to
@@ -248,7 +253,10 @@ Implemented in `card_scanner_plus_android` (milestone 5).
   side, then the EXIF orientation is applied (`ExifTransform`).
 - **Versions:** minSdk 24, compile and target SDK 36. AGP 9.0.1, Kotlin
   2.3.20. `androidx.core` stays at 1.17, the newest release for API 36.
-- **Not yet:** close-focus zoom (iOS has it); milestone 7.
+- **Release builds:** consumer R8 rules keep the ML Kit components it
+  creates by reflection; without them recognition fails once shrunk.
+- **Size:** ML Kit's bundled recognizer is about 11 MB per CPU architecture;
+  apps should ship App Bundles.
 
 ## 7. Parsing pipeline (core)
 
@@ -462,16 +470,18 @@ Android APK.
 
 ## 11. Milestones
 
-| # | Milestone | Done when |
-|---|---|---|
-| 0 | Workspace, code checks, LICENSE, READMEs, check script, example shell | `tool/check.sh` passes |
-| 1 | Core: parsers, the three layouts, box-border cleanup, expiry labels, names, Mada, voting | All recorded samples pass |
-| 2 | Platform interface, channel protocol, fake | Contract tests pass |
-| 3 | iOS camera and recognition, plus a minimal example | Live scan of both layouts on an iPhone |
-| 4 | Controller, view, page, theme, strings | Widget and golden tests pass |
-| 5 | Android camera and recognition | Photo scans of both layouts pass on the emulator |
-| 6 | Full example app | Runs on the iPhone and the emulator |
-| 7 | Hardening, docs, `v0.1.0` tag | Acceptance checks pass |
+All done for `v0.1.0`.
+
+| # | Milestone | Done when | Status |
+|---|---|---|---|
+| 0 | Workspace, code checks, LICENSE, READMEs, check script, example shell | `tool/check.sh` passes | Done |
+| 1 | Core: parsers, the three layouts, box-border cleanup, expiry labels, names, Mada, voting | All recorded samples pass | Done |
+| 2 | Platform interface, channel protocol, fake | Contract tests pass | Done |
+| 3 | iOS camera and recognition, plus a minimal example | Live scan of both layouts on an iPhone | Done |
+| 4 | Controller, view, page, theme, strings | Widget and golden tests pass | Done |
+| 5 | Android camera and recognition | Photo scans of both layouts pass on the emulator | Done |
+| 6 | Full example app | Runs on the iPhone and the emulator | Done |
+| 7 | Hardening, docs, `v0.1.0` tag | Acceptance checks pass ([ACCEPTANCE.md](ACCEPTANCE.md)) | Done |
 
 ## 12. Known toolchain notes
 
@@ -482,6 +492,7 @@ Android APK.
 - **iCloud-synced folders:** iCloud-synced folders (Desktop and Documents)
   break iOS codesigning of `Flutter.framework`, because iCloud adds extended
   attributes during signing. Keep the repo in a folder iCloud doesn't sync.
+- **R8 and ML Kit:** see §6, Release builds.
 - **Swift Package Manager:** Flutter's Swift Package Manager integration is
   disabled on the development machine, so CocoaPods is the active path.
   `Package.swift` is maintained in parallel.

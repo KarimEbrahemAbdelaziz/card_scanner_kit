@@ -4,11 +4,10 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 6 of 7.** The parsing engine, the native contract, the
-> app-facing API, iOS (AVFoundation + Vision, verified on an iPhone), Android
-> (CameraX + ML Kit, verified on the emulator) and the full
-> [example app](example) are in place. Hardening and `v0.1.0` come next
-> (milestone 7). See the [roadmap](#roadmap).
+> **Version 0.1.0** (local release, 2026-12-01). Verified on an iPhone with
+> real cards in both number layouts, and on the Android emulator with photos
+> and the live camera pipeline, in debug and release builds. Android phones
+> are still to be tested. See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 ## Highlights
 
@@ -176,7 +175,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - [x] **4. App-facing API:** controller, view, full-screen page, theme, strings, golden tests
 - [x] **5. Android:** CameraX, Flutter texture, ML Kit recognition (verified on the emulator)
 - [x] **6. Example app:** full showcase UI, custom and debug scanners, photo scanning, sample cards, settings
-- [ ] **7. Hardening:** on-device tuning, performance, docs, `v0.1.0`
+- [x] **7. Hardening:** Android close-focus zoom and frame reuse, R8 rules for release builds, docs, acceptance checks, `v0.1.0`
 
 ## Limitations
 
@@ -185,6 +184,11 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - **Upright cards only:** text must be roughly upright relative to the camera.
   Vertical cards are supported through a portrait guide frame.
 - **Not PCI-certified:** don't store full card numbers.
+- **Android app size:** ML Kit's bundled recognizer adds about 11 MB per CPU
+  architecture. Ship an App Bundle so each device gets only its own.
+- **Android phones untested so far:** Android is verified on the emulator;
+  the emulator's camera can't show a card, so live card reading on Android
+  still needs a phone.
 
 ## License
 
