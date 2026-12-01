@@ -6,5 +6,6 @@ void main() {
     await tester.pumpWidget(const ExampleApp());
 
     expect(find.text('Card Scanner Plus'), findsOneWidget);
+    expect(find.text('Scan a card'), findsOneWidget);
   });
 }

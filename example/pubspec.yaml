@@ -11,6 +11,10 @@ environment:
 dependencies:
   card_scanner_plus:
     path: ../packages/card_scanner_plus
+  # Temporary: the live scan page talks to the platform directly until the
+  # controller and widgets land in milestone 4.
+  card_scanner_plus_platform_interface:
+    path: ../packages/card_scanner_plus_platform_interface
   flutter:
     sdk: flutter
 

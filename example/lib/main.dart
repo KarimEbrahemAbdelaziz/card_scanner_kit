@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'placeholder_page.dart';
+import 'home_page.dart';
 
 void main() => runApp(const ExampleApp());
 
 /// Root of the example app.
 ///
-/// Milestone 0 only proves that the federated plugin builds and links on iOS
-/// and Android. The full showcase (scanner, custom UI demo, debug overlay,
-/// result card, settings) arrives in milestone 6.
+/// Milestone 3 adds a live scanner with debug overlays. The full showcase
+/// (custom UI demo, photo scanning, settings) arrives in milestone 6.
 class ExampleApp extends StatelessWidget {
   const ExampleApp({super.key});
 
@@ -22,7 +21,7 @@ class ExampleApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFF4F46E5),
         brightness: Brightness.dark,
       ),
-      home: const PlaceholderPage(),
+      home: const HomePage(),
     );
   }
 }
