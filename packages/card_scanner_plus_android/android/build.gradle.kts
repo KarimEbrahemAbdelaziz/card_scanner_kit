@@ -45,6 +45,8 @@ android {
     defaultConfig {
         // Android 7.0. Matches Flutter 3.44's default minimum and CameraX 1.7.
         minSdk = 24
+        // Keeps what R8 would strip from ML Kit in apps' release builds.
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     testOptions {
