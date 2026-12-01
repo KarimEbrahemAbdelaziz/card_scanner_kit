@@ -3,7 +3,7 @@ description: >-
   On-device payment card scanning for Flutter: card number (single-row,
   single-column and 2×2 layouts), expiry date, cardholder name and brand.
   iOS 15.1+ and Android 7.0+.
-version: 0.1.0-dev
+version: 0.1.0
 publish_to: none
 resolution: workspace
 

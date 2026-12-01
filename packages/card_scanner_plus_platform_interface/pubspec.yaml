@@ -2,7 +2,7 @@ name: card_scanner_plus_platform_interface
 description: >-
   Platform contract for card_scanner_plus: the abstract interface and typed
   messages every native implementation (iOS, Android) must fulfil.
-version: 0.1.0-dev
+version: 0.1.0
 publish_to: none
 resolution: workspace
 

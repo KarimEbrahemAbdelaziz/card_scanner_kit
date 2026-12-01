@@ -2,7 +2,7 @@ name: card_scanner_plus_core
 description: >-
   Pure-Dart card text parsing for card_scanner_plus: card number (row, column
   and grid layouts), expiry date, cardholder name, brand and frame voting.
-version: 0.1.0-dev
+version: 0.1.0
 publish_to: none
 resolution: workspace
 

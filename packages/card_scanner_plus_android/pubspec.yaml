@@ -2,7 +2,7 @@ name: card_scanner_plus_android
 description: >-
   Android implementation of card_scanner_plus: CameraX preview rendered into a
   Flutter texture, with bundled ML Kit text recognition. Android 7.0+ (API 24).
-version: 0.1.0-dev
+version: 0.1.0
 publish_to: none
 resolution: workspace
 

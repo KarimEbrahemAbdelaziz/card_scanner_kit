@@ -2,7 +2,7 @@ name: card_scanner_plus_ios
 description: >-
   iOS implementation of card_scanner_plus: AVFoundation camera rendered into a
   Flutter texture, with Apple Vision text recognition. iOS 15.1+.
-version: 0.1.0-dev
+version: 0.1.0
 publish_to: none
 resolution: workspace
 
