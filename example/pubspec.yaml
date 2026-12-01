@@ -1,0 +1,23 @@
+name: card_scanner_plus_example
+description: Showcase and device-testing app for card_scanner_plus.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  card_scanner_plus:
+    path: ../packages/card_scanner_plus
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

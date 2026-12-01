@@ -1,0 +1,6 @@
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    # The example is an app, not a library: its widgets don't need API docs.
+    public_member_api_docs: false

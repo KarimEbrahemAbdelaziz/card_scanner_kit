@@ -1,0 +1,22 @@
+PODS:
+  - card_scanner_plus_ios (0.1.0):
+    - Flutter
+  - Flutter (1.0.0)
+
+DEPENDENCIES:
+  - card_scanner_plus_ios (from `.symlinks/plugins/card_scanner_plus_ios/ios`)
+  - Flutter (from `Flutter`)
+
+EXTERNAL SOURCES:
+  card_scanner_plus_ios:
+    :path: ".symlinks/plugins/card_scanner_plus_ios/ios"
+  Flutter:
+    :path: Flutter
+
+SPEC CHECKSUMS:
+  card_scanner_plus_ios: 358de9a154c6db727dfd23e2584f64dca5519fa4
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
+
+PODFILE CHECKSUM: f5d3c06cbf737f86e2a0f44981e767a399f1372d
+
+COCOAPODS: 1.16.2
