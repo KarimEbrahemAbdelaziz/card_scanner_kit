@@ -3,8 +3,10 @@ package dev.cardscannerplus.android
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.hardware.camera2.CameraCharacteristics
 import android.os.SystemClock
 import android.util.Size
+import androidx.camera.camera2.interop.cameraCharacteristics
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
@@ -75,6 +77,9 @@ class CameraSession(
     // Analysis thread.
     private val limiter = FrameRateLimiter(configuration.maxFramesPerSecond)
     private var firstTimestampNanos: Long? = null
+
+    /** The latest analysis frame's pixels, reused so each frame doesn't allocate a full-size bitmap. */
+    private var frameBitmap: Bitmap? = null
 
     private val cameraStateObserver = Observer<CameraState> { onCameraState(it) }
 
@@ -186,6 +191,7 @@ class CameraSession(
         val camera = provider.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
         this.camera = camera
         camera.cameraInfo.cameraState.observeForever(cameraStateObserver)
+        applyCloseFocusZoom(camera)
         applyFocus()
     }
 
@@ -233,6 +239,24 @@ class CameraSession(
         callback(result)
     }
 
+    /** Zooms in when the lens can't focus on a card held close; see [CloseFocusZoom]. */
+    private fun applyCloseFocusZoom(camera: Camera) {
+        val characteristics = camera.cameraInfo.cameraCharacteristics
+        val sensor = characteristics.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE) ?: return
+        val ratio = CloseFocusZoom.ratio(
+            minFocusDiopters = characteristics.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: return,
+            calibrated = characteristics.get(CameraCharacteristics.LENS_INFO_FOCUS_DISTANCE_CALIBRATION) !=
+                CameraCharacteristics.LENS_INFO_FOCUS_DISTANCE_CALIBRATION_UNCALIBRATED,
+            focalLengthMm = characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)
+                ?.firstOrNull() ?: return,
+            sensorWidthMm = sensor.width,
+            sensorHeightMm = sensor.height,
+            maxZoomRatio = camera.cameraInfo.zoomState.value?.maxZoomRatio ?: 1f,
+        )
+        // Fails harmlessly when the camera is closing.
+        if (ratio > 1f) camera.cameraControl.setZoomRatio(ratio)
+    }
+
     /** Focus and exposure follow the centre of the region of interest. */
     private fun applyFocus() {
         val camera = camera ?: return
@@ -261,7 +285,11 @@ class CameraSession(
         preview = null
         analysis = null
         // Close the recognizer after any recognition still running.
-        analysisExecutor.execute { recognizer.close() }
+        analysisExecutor.execute {
+            recognizer.close()
+            frameBitmap?.recycle()
+            frameBitmap = null
+        }
         analysisExecutor.shutdown()
     }
 
@@ -315,17 +343,15 @@ class CameraSession(
         val source = FrameGeometry.bufferRect(crop, image.width, image.height, rotation)
         val started = SystemClock.elapsedRealtime()
         val upright = try {
-            image.toBitmap().let { buffer ->
-                Bitmap.createBitmap(
-                    buffer,
-                    source.left,
-                    source.top,
-                    source.width,
-                    source.height,
-                    Matrix().apply { postRotate(rotation.toFloat()) },
-                    false,
-                )
-            }
+            Bitmap.createBitmap(
+                copyFrame(image),
+                source.left,
+                source.top,
+                source.width,
+                source.height,
+                Matrix().apply { postRotate(rotation.toFloat()) },
+                false,
+            )
         } finally {
             image.close()
         }
@@ -346,6 +372,23 @@ class CameraSession(
             // Frames go out even without lines: Dart uses them for diagnostics.
             if (running && deliversFrames && !paused && !interrupted) emit(ScannerEvents.frame(frame))
         }
+    }
+
+    /**
+     * Copies an RGBA frame into [frameBitmap], which may be wider than the
+     * image when its rows are padded; the crop skips the padding.
+     */
+    private fun copyFrame(image: ImageProxy): Bitmap {
+        val plane = image.planes[0]
+        val width = plane.rowStride / plane.pixelStride
+        val bitmap = frameBitmap?.takeIf { it.width == width && it.height == image.height }
+            ?: Bitmap.createBitmap(width, image.height, Bitmap.Config.ARGB_8888).also {
+                frameBitmap?.recycle()
+                frameBitmap = it
+            }
+        plane.buffer.rewind()
+        bitmap.copyPixelsFromBuffer(plane.buffer)
+        return bitmap
     }
 
     // endregion

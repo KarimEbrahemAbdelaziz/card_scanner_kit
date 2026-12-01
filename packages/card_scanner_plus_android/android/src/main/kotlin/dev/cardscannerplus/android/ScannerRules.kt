@@ -1,6 +1,8 @@
 package dev.cardscannerplus.android
 
 import androidx.camera.core.CameraState
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * How to turn a photo with an EXIF orientation upright: rotate it clockwise by
@@ -66,5 +68,53 @@ sealed interface CameraErrorReaction {
             CameraState.ERROR_CAMERA_FATAL_ERROR -> Fail("The camera stopped unexpectedly")
             else -> Fail("The camera stopped unexpectedly (error $code)")
         }
+    }
+}
+
+/**
+ * How far to zoom so a card held to fill most of the preview is still in focus.
+ *
+ * Phones with large sensors can't focus on a card held close. At the distance
+ * where an ID-1 card (85.6 mm) spans [PREVIEW_FILL] of the preview's short
+ * side, the lens may be inside its minimum focus distance; zooming in lets the
+ * user hold the card farther away, where it is sharp. iOS does the same.
+ */
+object CloseFocusZoom {
+    private const val CARD_WIDTH_MM = 85.6
+    private const val PREVIEW_FILL = 0.8
+    private const val MAX_ZOOM = 3.0
+
+    /**
+     * The zoom ratio, at least 1.
+     *
+     * @param minFocusDiopters `LENS_INFO_MINIMUM_FOCUS_DISTANCE`; 0 means a
+     *   fixed-focus lens.
+     * @param calibrated whether the focus distances are true diopters
+     *   (`LENS_INFO_FOCUS_DISTANCE_CALIBRATION` isn't `UNCALIBRATED`).
+     * @param sensorWidthMm and [sensorHeightMm]: `SENSOR_INFO_PHYSICAL_SIZE`,
+     *   landscape.
+     * @param outputAspect the output's long side over its short side; a 16:9
+     *   output crops the short side of a 4:3 sensor.
+     */
+    fun ratio(
+        minFocusDiopters: Float,
+        calibrated: Boolean,
+        focalLengthMm: Float,
+        sensorWidthMm: Float,
+        sensorHeightMm: Float,
+        maxZoomRatio: Float,
+        outputAspect: Double = 16.0 / 9.0,
+    ): Float {
+        if (!calibrated || minFocusDiopters <= 0f || focalLengthMm <= 0f) return 1f
+        val long = max(sensorWidthMm, sensorHeightMm).toDouble()
+        val short = min(sensorWidthMm, sensorHeightMm).toDouble()
+        if (short <= 0) return 1f
+        val shortSide = min(short, long / outputAspect)
+        val minFocusMm = 1000.0 / minFocusDiopters
+        // Distance at which the card spans PREVIEW_FILL of the short side.
+        val distanceMm = (CARD_WIDTH_MM / PREVIEW_FILL) * focalLengthMm / shortSide
+        if (distanceMm >= minFocusMm) return 1f
+        val zoom = minFocusMm / distanceMm
+        return min(zoom, min(MAX_ZOOM, maxZoomRatio.toDouble())).coerceAtLeast(1.0).toFloat()
     }
 }

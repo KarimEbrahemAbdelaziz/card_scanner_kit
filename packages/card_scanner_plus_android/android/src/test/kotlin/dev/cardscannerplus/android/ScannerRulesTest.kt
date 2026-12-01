@@ -86,4 +86,46 @@ internal class ScannerRulesTest {
             assertIs<CameraErrorReaction.Fail>(CameraErrorReaction.of(code), "code $code")
         }
     }
+
+    // Close-focus zoom. Distances: a card spans 80% of the short side at
+    // 107 mm × focal length ÷ sensor short side.
+
+    @Test
+    fun `does not zoom when the lens focuses close enough`() {
+        // 6.9 mm lens on a 9.8 × 7.4 mm sensor: the card fills the frame at
+        // about 134 mm, beyond a 100 mm (10 diopter) minimum focus distance.
+        assertEquals(1f, CloseFocusZoom.ratio(10f, true, 6.9f, 9.8f, 7.4f, maxZoomRatio = 8f))
+    }
+
+    @Test
+    fun `zooms in when the card would be too close to focus`() {
+        // 6.3 mm lens, 9.6 × 7.2 mm sensor (16:9 crop: 5.4 mm short side): the
+        // card fills the frame at about 125 mm, but focus starts at 200 mm.
+        val ratio = CloseFocusZoom.ratio(5f, true, 6.3f, 9.6f, 7.2f, maxZoomRatio = 8f)
+        assertEquals(200.0 / (107.0 * 6.3 / 5.4), ratio.toDouble(), 1e-3)
+    }
+
+    @Test
+    fun `caps the zoom at 3 and at the camera's maximum`() {
+        assertEquals(3f, CloseFocusZoom.ratio(1f, true, 6.3f, 9.6f, 7.2f, maxZoomRatio = 8f))
+        assertEquals(2f, CloseFocusZoom.ratio(1f, true, 6.3f, 9.6f, 7.2f, maxZoomRatio = 2f))
+    }
+
+    @Test
+    fun `never zooms for fixed-focus or uncalibrated lenses`() {
+        assertEquals(1f, CloseFocusZoom.ratio(0f, true, 6.3f, 9.6f, 7.2f, maxZoomRatio = 8f))
+        assertEquals(1f, CloseFocusZoom.ratio(5f, false, 6.3f, 9.6f, 7.2f, maxZoomRatio = 8f))
+        assertEquals(1f, CloseFocusZoom.ratio(5f, true, 0f, 9.6f, 7.2f, maxZoomRatio = 8f))
+    }
+
+    @Test
+    fun `uses the short side the output keeps`() {
+        // A 4:3 output keeps the sensor's full 7.2 mm short side: the wider
+        // view means the card fills it closer to the lens (94 mm instead of
+        // 125 mm), so it needs more zoom than the 16:9 crop.
+        val wide = CloseFocusZoom.ratio(5f, true, 6.3f, 9.6f, 7.2f, maxZoomRatio = 8f)
+        val tall = CloseFocusZoom.ratio(5f, true, 6.3f, 9.6f, 7.2f, maxZoomRatio = 8f, outputAspect = 4.0 / 3.0)
+        assertEquals(200.0 / (107.0 * 6.3 / 7.2), tall.toDouble(), 1e-3)
+        assertTrue(tall > wide)
+    }
 }
