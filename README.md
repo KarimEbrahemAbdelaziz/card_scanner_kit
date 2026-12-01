@@ -4,10 +4,11 @@ On-device payment card scanning for Flutter. Point the camera at a card and
 get back its **number**, **expiry date**, **cardholder name** and **brand**,
 with no network access.
 
-> **Status: milestone 4 of 7.** The parsing engine, the native contract, the
-> iOS camera with Vision text recognition and the app-facing API (full-screen
-> scanner, controller, embeddable view, theme, strings) are in place and run
-> on an iPhone. Android comes next (milestone 5). See the [roadmap](#roadmap).
+> **Status: milestone 5 of 7.** The parsing engine, the native contract, the
+> app-facing API (full-screen scanner, controller, embeddable view, theme,
+> strings), iOS (AVFoundation + Vision, verified on an iPhone) and Android
+> (CameraX + ML Kit, verified on the emulator) are in place. The full example
+> app comes next (milestone 6). See the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -37,8 +38,8 @@ with no network access.
 
 ## Integration
 
-> Everything below works on iOS today. The Android camera arrives in
-> milestone 5; until then Android builds but can't scan.
+> Everything below works on iOS and Android. Android has so far been tested
+> on the emulator; testing on a phone is still to come.
 
 **1. Add the dependency.** The package isn't published. Reference it by path or
 by your local git URL:
@@ -143,9 +144,11 @@ Full design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```sh
 flutter pub get          # resolves the whole workspace (one pubspec.lock)
-tool/check.sh            # toolchain, iOS target, format, analyze, tests, iOS + Android builds
-tool/check.sh --no-build # same, without the native builds
-tool/check.sh --ios-tests # also runs the native XCTests on an iPhone simulator
+tool/check.sh                         # toolchain, iOS target, format, analyze, tests, iOS + Android builds
+tool/check.sh --no-build              # same, without the native builds
+tool/check.sh --ios-tests             # also runs the native XCTests on an iPhone simulator
+tool/check.sh --android-tests         # also runs the Kotlin unit tests
+tool/check.sh --integration <device>  # also scans sample card photos on a device or emulator
 ```
 
 Run the example on a device:
@@ -171,7 +174,7 @@ with a package scope, for example `feat(core): …`, `fix(ios): …` or
 - [x] **2. Platform interface:** channel protocol, message types and a fake native layer for tests
 - [x] **3. iOS:** AVFoundation camera, Flutter texture, Vision recognition, live scan page in the example (verified on an iPhone)
 - [x] **4. App-facing API:** controller, view, full-screen page, theme, strings, golden tests
-- [ ] **5. Android:** CameraX, Flutter texture, ML Kit recognition
+- [x] **5. Android:** CameraX, Flutter texture, ML Kit recognition (verified on the emulator)
 - [ ] **6. Example app:** full showcase UI, debug scanner, sample cards
 - [ ] **7. Hardening:** on-device tuning, performance, docs, `v0.1.0`
 

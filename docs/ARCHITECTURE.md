@@ -209,13 +209,46 @@ Implemented in `card_scanner_plus_ios` (milestone 3).
 
 ## 6. Android (CameraX + ML Kit)
 
-- **Camera:** CameraX `Preview` → Flutter `SurfaceProducer` texture.
-- **Analysis:** `ImageAnalysis` with `STRATEGY_KEEP_ONLY_LATEST`.
-- **Text recognition:** ML Kit `text-recognition` with the model bundled, so
-  it works offline.
-- **Output:** blocks are split into lines, with boxes rotated upright, so the
-  parser gets the same shape of input as on iOS.
-- **Versions:** minSdk 24, compile and target SDK 36. AGP 9.0.1, Kotlin 2.3.20.
+Implemented in `card_scanner_plus_android` (milestone 5).
+
+- **Camera:**
+  - CameraX 1.7, back camera, `Preview` and `ImageAnalysis` with a 16:9
+    resolution selector near the requested resolution (1080p by default).
+  - Bound to a `SessionLifecycle` the session owns. It is resumed while the
+    session runs and the activity is started, so the camera closes in the
+    background and reopens in the foreground, with `interrupted` /
+    `resumed` events.
+  - Focus and exposure metering on the centre of the region of interest
+    (converted to buffer coordinates), without auto-cancel.
+  - Torch through `CameraControl.enableTorch`; unbinding turns it off.
+- **Preview:** a Flutter `SurfaceProducer`. With Impeller it is backed by an
+  `ImageReader` that shows the raw sensor-oriented buffer, so `start` reports
+  the buffer size and `quarterTurns` = sensor rotation ÷ 90 and Dart rotates
+  it. A `SurfaceTexture` producer (Android 7–9, or Impeller off) applies the
+  camera's transform, so `start` reports the upright size and 0 turns. Both
+  were checked on the emulator. When the engine recreates the surface (after
+  the background), the session asks CameraX for a new surface request.
+- **Analysis:** `STRATEGY_KEEP_ONLY_LATEST`, `RGBA_8888`. Recognition runs
+  on the single analysis thread, so frames that arrive meanwhile are dropped;
+  `FrameRateLimiter` caps it at `maxFramesPerSecond` by sensor timestamps.
+- **Region of interest:** ML Kit has none. The upright region is converted to
+  buffer pixels, and one `Bitmap.createBitmap` crops and rotates it upright;
+  ML Kit's boxes are then mapped back to the whole upright image
+  (`FrameGeometry`, unit-tested for all four rotations).
+- **Text recognition:** ML Kit `text-recognition` 16.0.1 with the bundled
+  Latin model, so it works offline. Each line of each block becomes one
+  protocol line; its confidence is sent when ML Kit reports one.
+- **Permission:** Android has no "never asked" state. The plugin remembers
+  whether it has asked; after a denial, `shouldShowRequestPermissionRationale`
+  separates `denied` from `permanentlyDenied`.
+- **Errors:** CameraX "camera in use" and other recoverable errors become
+  interruptions. Disabled-by-policy, Do Not Disturb, stream configuration
+  and fatal errors send `error` and stop the session.
+- **Still images:** `BitmapFactory`, downsampled to ≤ 3000 px on the long
+  side, then the EXIF orientation is applied (`ExifTransform`).
+- **Versions:** minSdk 24, compile and target SDK 36. AGP 9.0.1, Kotlin
+  2.3.20. `androidx.core` stays at 1.17, the newest release for API 36.
+- **Not yet:** close-focus zoom (iOS has it); milestone 7.
 
 ## 7. Parsing pipeline (core)
 
@@ -400,8 +433,9 @@ Implemented in milestone 4 (`CardScannerPage`, `CardScannerView`,
 | Core unit tests | Synthetic recorded OCR samples per layout (`test/fixtures`, replayed through parser, voting and policy), box-border artifacts, distractors (phone numbers, small codes, CVV), wrapped labels, strict vs lenient validation |
 | Contract | `MethodChannelCardScanner` against mocked channels: every method's arguments and results, every event type, every error code (`PROTOCOL.md`) |
 | Controller and widgets | `FakeCardScannerPlatform` drives the controller (every state, timeout with `fake_async`, races), the view, the page and every outcome; golden tests of the page in each state (`test/goldens`) |
-| Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android unit tests for the mapping |
-| Device | Manual acceptance on a physical iPhone; Android tested manually later |
+| Native | XCTests in `example/ios/RunnerTests`: wire types, coordinate conversion, permission and interruption mapping, channel replies, and Vision on generated card images (row, boxed column, region of interest, EXIF rotation). Android JVM unit tests (`./gradlew :card_scanner_plus_android:testDebugUnitTest`, or `tool/check.sh --android-tests`): wire types, coordinate math for every rotation, permission states, EXIF orientations, frame-rate limit, camera error rules |
+| Integration | `example/integration_test`: generated card photos (row, boxed column, 2×2, Amex, no card, invalid bytes) through the real plugin on an emulator, simulator or device (`tool/check.sh --integration <device>`), and a live camera session |
+| Device | Manual acceptance on a physical iPhone; on Android, the emulator for now and a phone later |
 
 `tool/check.sh` runs the toolchain check, the iOS 15.1 target check, format,
 analyze (`--fatal-infos`) and tests, then builds iOS (no codesign) and an
