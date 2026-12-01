@@ -1,0 +1,41 @@
+# OS & editors
+.DS_Store
+*.swp
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.history/
+
+# Dart & Flutter
+.dart_tool/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/doc/api/
+.fvm/
+
+# Android
+.gradle/
+local.properties
+captures/
+.cxx/
+*.keystore
+*.jks
+key.properties
+
+# iOS / Swift
+Pods/
+.symlinks/
+xcuserdata/
+DerivedData/
+.swiftpm/
+.build/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+
+# Tooling caches
+.flutteryard/run/
