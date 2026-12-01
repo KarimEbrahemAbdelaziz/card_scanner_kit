@@ -39,3 +39,7 @@ DerivedData/
 
 # Tooling caches
 **/.flutteryard/run/
+
+# Documentation site build (CI)
+_site/
+_api/

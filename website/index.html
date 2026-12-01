@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Scanner Kit: on-device card scanning for Flutter</title>
+  <meta name="description" content="A Flutter plugin that reads a payment card's number, expiry date, cardholder name and brand with the camera, on iOS and Android, with no network access.">
+  <meta property="og:title" content="Card Scanner Kit">
+  <meta property="og:description" content="On-device payment card scanning for Flutter. iOS 15.1+ and Android 7.0+.">
+  <meta property="og:image" content="assets/screenshots/scanner.png">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="">Card Scanner Kit</a>
+      <nav class="nav" aria-label="Main">
+        <a href="docs.html">Docs</a>
+        <a href="docs.html#quick-start" class="hide-small">Quick start</a>
+        <a href="api/" class="hide-small">API</a>
+        <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch between light and dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div>
+          <span class="eyebrow">Flutter plugin · iOS &amp; Android · v1.0.0</span>
+          <h1>Scan payment cards <span class="gradient">on the device.</span></h1>
+          <p class="lead">Card Scanner Kit reads a card's number, expiry date, cardholder name and brand with the camera. Every number layout, nine networks including Mada, and no network access.</p>
+          <div class="actions">
+            <a class="button primary" href="docs.html#quick-start">Get started</a>
+            <a class="button secondary" href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit">View on GitHub</a>
+          </div>
+          <div class="install">
+            <code><span class="prompt">$ </span>flutter pub add card_scanner_kit</code>
+            <button class="copy" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="phones">
+          <div class="phone"><img src="assets/screenshots/scanner.png" alt="The ready-made scanner, with its card frame and field chips" width="540" height="1200"></div>
+          <div class="phone offset"><img src="assets/screenshots/result.png" alt="A scanned Mada card with its details" width="540" height="1200"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Built for real cards</h2>
+        <p class="subtitle">Cards print their numbers in different ways and cameras misread. Card Scanner Kit handles both.</p>
+        <div class="grid three">
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h2M11 10h2M15 10h2M7 14h6"/></svg></div>
+            <h3>Every number layout</h3>
+            <p>One row, a single column of four boxed groups (the back of Mada cards), and 2 × 2. Amex and Diners groupings too.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <h3>Accurate by design</h3>
+            <p>Luhn and network lengths, fields confirmed across frames, OCR misreads repaired, box borders, phone numbers and the CVV ignored.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+            <h3>Private</h3>
+            <p>Apple Vision and Google ML Kit's bundled model run on the device. No frames stored, no CVV, numbers masked in logs.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div>
+            <h3>Three ways to integrate</h3>
+            <p>A ready-made full-screen scanner, an embeddable view with your own overlay, or headless scanning of photos.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></div>
+            <h3>Polished, accessible UI</h3>
+            <p>Animated card frame, live field chips, torch, clear permission states, light and dark, right to left, screen-reader announcements.</p>
+          </div>
+          <div class="card">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg></div>
+            <h3>Easy to test</h3>
+            <p>A fake platform replays recognized text, so your scanner screens run in plain widget tests. No device needed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="container">
+        <h2>Every way a card prints its number</h2>
+        <p class="subtitle">Groups are linked by their geometry, so the parser finds the number however it's laid out, including boxed groups whose borders read as <code>|</code> or <code>[ ]</code>.</p>
+        <div class="layouts">
+          <div class="layout-card">
+            <div class="mini-card"><div class="row"><span>4242</span><span>4242</span><span>4242</span><span>4242</span></div></div>
+            <strong>Single row</strong>
+          </div>
+          <div class="layout-card">
+            <div class="mini-card"><span class="box">5081</span><span class="box">6000</span><span class="box">2468</span><span class="box">0132</span></div>
+            <strong>Single column, boxed</strong>
+          </div>
+          <div class="layout-card">
+            <div class="mini-card"><div class="row"><span>5555</span><span>5555</span></div><div class="row"><span>5555</span><span>4444</span></div></div>
+            <strong>2 × 2</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>A few lines of code</h2>
+        <p class="subtitle">Start with the ready-made scanner; go custom when you need to.</p>
+        <div data-tabs>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" aria-selected="true" aria-controls="code-scan" id="tab-scan">Ready-made</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="code-view" id="tab-view">Your own screen</button>
+            <button class="tab" role="tab" aria-selected="false" aria-controls="code-photo" id="tab-photo">Photos</button>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="code-scan" aria-labelledby="tab-scan">
+<pre><code class="language-dart">final outcome = await CardScanner.scan(context);
+switch (outcome) {
+  case CardScanSuccess(:final card):
+    print(card.number.masked); // •••• •••• •••• 4242
+    print(card.expiry);        // 08/29
+    print(card.holderName);    // JANE DOE
+  case CardScanCancelled():
+    break;
+  case CardScanFailure(:final error):
+    print(error);              // permissionDenied, timeout, …
+}</code></pre>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="code-view" aria-labelledby="tab-view" hidden>
+<pre><code class="language-dart">final controller = CardScannerController(
+  options: const CardScanOptions(
+    requiredFields: {CardField.number, CardField.expiry},
+  ),
+);
+
+CardScannerView(
+  controller: controller,
+  overlayBuilder: (context, state, cardRect) =&gt; Stack(
+    children: [
+      CardScannerOverlay(controller: controller, cardRect: cardRect),
+      const Positioned(top: 48, left: 16, child: Text('Scan to pay')),
+    ],
+  ),
+);</code></pre>
+          </div>
+          <div class="tab-panel" role="tabpanel" id="code-photo" aria-labelledby="tab-photo" hidden>
+<pre><code class="language-dart">final outcome = await CardScanner.scanImage(jpegBytes);
+if (outcome case CardScanSuccess(:final card)) {
+  print(card.brand); // CardBrand.mada
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="container">
+        <h2>The example app</h2>
+        <p class="subtitle">Every integration level, a debug scanner, photo scanning with sample cards, and settings for every option.</p>
+        <div class="gallery">
+          <figure><div class="phone"><img src="assets/screenshots/home.png" alt="Example app home screen" loading="lazy" width="540" height="1200"></div><figcaption>Home</figcaption></figure>
+          <figure><div class="phone"><img src="assets/screenshots/custom.png" alt="A custom overlay with a progress frame and a checklist" loading="lazy" width="540" height="1200"></div><figcaption>Custom overlay</figcaption></figure>
+          <figure><div class="phone"><img src="assets/screenshots/photo.png" alt="Scanning a photo or one of four sample cards" loading="lazy" width="540" height="1200"></div><figcaption>Photos and sample cards</figcaption></figure>
+          <figure><div class="phone"><img src="assets/screenshots/dark.png" alt="Home screen in dark mode" loading="lazy" width="540" height="1200"></div><figcaption>Dark mode</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Native where it counts</h2>
+        <p class="subtitle">Native code only runs the camera and reads text. All card logic lives once in Dart, so both platforms behave the same.</p>
+        <div class="grid two">
+          <div class="card">
+            <h3>iOS 15.1+</h3>
+            <p>AVFoundation camera in a Flutter texture, Apple Vision text recognition, close-focus zoom, and a privacy manifest.</p>
+          </div>
+          <div class="card">
+            <h3>Android 7.0+</h3>
+            <p>CameraX preview in a Flutter texture, ML Kit's bundled recognizer (offline), close-focus zoom, and R8 rules for release builds.</p>
+          </div>
+        </div>
+        <p style="margin-top:32px"><a class="button primary" href="docs.html">Read the documentation</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Card Scanner Kit · MIT license · © 2026 Karim Ebrahem</span>
+      <span><a href="docs.html">Docs</a> · <a href="api/">API</a> · <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit">GitHub</a> · <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/blob/main/packages/card_scanner_kit/CHANGELOG.md">Changelog</a></span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation · Card Scanner Kit</title>
+  <meta name="description" content="How to install, use, customize and test Card Scanner Kit, the on-device payment card scanner for Flutter.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <button class="icon-button menu-button" type="button" data-menu-toggle aria-label="Show sections" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="">Card Scanner Kit</a>
+      <nav class="nav" aria-label="Main">
+        <a href="docs.html" aria-current="page">Docs</a>
+        <a href="api/" class="hide-small">API</a>
+        <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        </a>
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch between light and dark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container docs">
+    <nav class="sidebar" aria-label="Sections">
+      <h4>Getting started</h4>
+      <a href="#introduction">Introduction</a>
+      <a href="#installation">Installation</a>
+      <a href="#platform-setup">Platform setup</a>
+      <a href="#quick-start">Quick start</a>
+      <h4>Guides</h4>
+      <a href="#scanner-page">The scanner page</a>
+      <a href="#embedding">Embedding the scanner</a>
+      <a href="#custom-overlay">Custom overlays</a>
+      <a href="#photos">Scanning photos</a>
+      <a href="#parsing">Parsing text yourself</a>
+      <a href="#testing">Testing</a>
+      <h4>Reference</h4>
+      <a href="#options">Options</a>
+      <a href="#results">Results</a>
+      <a href="#states">States</a>
+      <a href="#errors">Errors</a>
+      <a href="#theming">Theming</a>
+      <a href="#strings">Text and translation</a>
+      <a href="#brands">Card networks</a>
+      <h4>Under the hood</h4>
+      <a href="#how-it-works">How it works</a>
+      <a href="#ios">iOS</a>
+      <a href="#android">Android</a>
+      <a href="#privacy">Privacy and security</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <h4>More</h4>
+      <a href="api/">API reference</a>
+      <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/tree/main/example">Example app</a>
+      <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/blob/main/packages/card_scanner_kit/CHANGELOG.md">Changelog</a>
+    </nav>
+
+    <article class="content">
+      <h1 id="introduction">Card Scanner Kit</h1>
+      <p class="lead">On-device payment card scanning for Flutter. Point the camera at a card and get its <strong>number</strong>, <strong>expiry date</strong>, <strong>cardholder name</strong> and <strong>brand</strong>, with no network access.</p>
+      <ul>
+        <li><strong>Number layouts:</strong> a single row (<code>#### #### #### ####</code>), a single column of four stacked groups (often boxed, as on the back of Mada cards), and 2 × 2. Amex (4-6-5) and Diners (4-6-4) groupings too.</li>
+        <li><strong>Networks:</strong> Visa, Mastercard, American Express, Discover, JCB, Diners Club, UnionPay, Maestro and Mada, extensible.</li>
+        <li><strong>Platforms:</strong> iOS 15.1+ and Android 7.0+ (API 24). Flutter 3.44 or newer.</li>
+        <li><strong>Integration levels:</strong> a ready-made full-screen scanner, an embeddable view, or headless photo scanning.</li>
+      </ul>
+
+      <h2 id="installation">Installation</h2>
+<pre><code class="language-sh">flutter pub add card_scanner_kit</code></pre>
+      <p>Then import the package:</p>
+<pre><code class="language-dart">import 'package:card_scanner_kit/card_scanner_kit.dart';</code></pre>
+      <div class="callout">
+        <p><strong>Before the packages are on pub.dev,</strong> depend on the repository. The packages refer to each other by version, so add overrides for the four implementation packages, as shown in the <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit#installation">README</a>.</p>
+      </div>
+
+      <h2 id="platform-setup">Platform setup</h2>
+      <h3>iOS</h3>
+      <p>Add a camera usage description to <code>ios/Runner/Info.plist</code>. The minimum deployment target is iOS 15.1.</p>
+<pre><code class="language-xml">&lt;key&gt;NSCameraUsageDescription&lt;/key&gt;
+&lt;string&gt;The camera is used to scan payment cards on your device.&lt;/string&gt;</code></pre>
+      <p>Building with Xcode 27? See <a href="#troubleshooting">Troubleshooting</a> for the Podfile snippet that raises old pod targets.</p>
+      <h3>Android</h3>
+      <p>Nothing to add. The plugin declares the <code>CAMERA</code> permission (asked for at runtime), marks the camera as optional, and ships the R8 rules release builds need. ML Kit's bundled recognizer adds about 11&nbsp;MB per CPU architecture, so publish an App Bundle (<code>flutter build appbundle</code>).</p>
+
+      <h2 id="quick-start">Quick start</h2>
+      <p>Open the ready-made scanner and switch on the outcome:</p>
+<pre><code class="language-dart">Future&lt;void&gt; scanCard(BuildContext context) async {
+  final outcome = await CardScanner.scan(context);
+  switch (outcome) {
+    case CardScanSuccess(:final card):
+      print(card.number.masked);   // •••• •••• •••• 4242
+      print(card.expiry);          // 08/29
+      print(card.holderName);      // JANE DOE
+      print(card.brand);           // CardBrand.visa
+    case CardScanCancelled():
+      break;
+    case CardScanFailure(:final error):
+      print(error);                // permissionDenied, timeout, …
+  }
+}</code></pre>
+      <p>That's all it takes: the page asks for camera permission, shows the card frame and live progress, and closes with the card.</p>
+
+      <h2 id="scanner-page">The scanner page</h2>
+      <p><code>CardScanner.scan</code> pushes <code>CardScannerPage</code> as a full-screen dialog on the root navigator. It shows the camera with an ID-1 card frame whose corners turn green once the number is confirmed, a hint, a chip per field, and close, card-orientation and torch buttons.</p>
+      <table>
+        <thead><tr><th>Outcome</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><code>CardScanSuccess(card)</code></td><td>A card was read; the page closes 400 ms after the frame turns green.</td></tr>
+          <tr><td><code>CardScanCancelled()</code></td><td>The user closed the page, or went back, while scanning.</td></tr>
+          <tr><td><code>CardScanFailure(error)</code></td><td>The user closed the page while it showed a failure (such as missing permission), or the timeout elapsed.</td></tr>
+        </tbody>
+      </table>
+      <p>Missing permission, a busy camera and an expired card are explained on the page with the right action. After a permanent denial the page offers <em>Open Settings</em>, and scanning starts on its own when the user comes back with access allowed.</p>
+      <p>Using your own navigation? Push the route yourself:</p>
+<pre><code class="language-dart">final outcome = await Navigator.of(context).push(
+  CardScannerPage.route(options: const CardScanOptions(timeout: Duration(seconds: 30))),
+);</code></pre>
+
+      <h2 id="embedding">Embedding the scanner</h2>
+      <p>For a scanner inside your own screen, own a <code>CardScannerController</code> and show it with a <code>CardScannerView</code>:</p>
+<pre><code class="language-dart">class PayScreen extends StatefulWidget {
+  const PayScreen({super.key});
+
+  @override
+  State&lt;PayScreen&gt; createState() =&gt; _PayScreenState();
+}
+
+class _PayScreenState extends State&lt;PayScreen&gt; {
+  final _controller = CardScannerController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      if (_controller.value case CardScanCompleted(:final card)) {
+        // Use the card; call _controller.reset() to scan another.
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose(); // stops the camera
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =&gt; CardScannerView(controller: _controller);
+}</code></pre>
+      <p>The view covers its space with the camera image, starts an idle controller when it appears, tells the controller where the card frame is (text is read only there), and announces confirmed fields to screen readers. The controller is a <code>ValueListenable&lt;CardScanState&gt;</code>.</p>
+      <table>
+        <thead><tr><th>Member</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>value</code></td><td>The current <a href="#states">state</a>.</td></tr>
+          <tr><td><code>start()</code></td><td>Checks or asks for permission, starts the camera and scans. Restarts with fresh votes when running. Never throws: failures become <code>CardScanFailed</code>.</td></tr>
+          <tr><td><code>pause()</code>, <code>resume()</code></td><td>Stop and resume reading frames; the preview keeps running.</td></tr>
+          <tr><td><code>reset()</code></td><td>Forget the votes and scan again on the running camera, for example after a result.</td></tr>
+          <tr><td><code>stop()</code></td><td>Stop the camera and return to <code>CardScanIdle</code>.</td></tr>
+          <tr><td><code>setTorch(bool)</code>, <code>toggleTorch()</code>, <code>hasTorch</code>, <code>isTorchOn</code></td><td>Torch control.</td></tr>
+          <tr><td><code>options</code></td><td>Read or replace the <a href="#options">options</a> while scanning.</td></tr>
+          <tr><td><code>openAppSettings()</code></td><td>Open the app's page in the system Settings.</td></tr>
+          <tr><td><code>dispose()</code></td><td>Stop the camera and release everything.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="custom-overlay">Custom overlays</h2>
+      <p>Pass an <code>overlayBuilder</code> to draw your own UI over the camera. It receives the state and the card frame's rectangle. Reuse <code>CardScannerOverlay</code> for the parts you like:</p>
+<pre><code class="language-dart">CardScannerView(
+  controller: controller,
+  overlayBuilder: (context, state, cardRect) {
+    // Keep the library's explanations for failures.
+    if (state is CardScanFailed) {
+      return CardScannerOverlay(controller: controller, cardRect: cardRect);
+    }
+    return Stack(
+      children: [
+        CardScannerOverlay(
+          controller: controller,
+          cardRect: cardRect,
+          showFields: false,
+        ),
+        Positioned.fromRect(rect: cardRect, child: const MyScanAnimation()),
+      ],
+    );
+  },
+);</code></pre>
+      <p>To draw recognized text boxes, map them with <code>PreviewGeometry</code>, which knows where the camera image lands in the view:</p>
+<pre><code class="language-dart">final geometry = PreviewGeometry(
+  viewport: size,
+  aspectRatio: state.preview!.displayAspectRatio,
+);
+final rect = geometry.fromNormalized(line.box);</code></pre>
+
+      <h2 id="photos">Scanning photos</h2>
+<pre><code class="language-dart">final outcome = await CardScanner.scanImage(bytes); // JPEG, PNG or HEIC
+switch (outcome) {
+  case CardScanSuccess(:final card):
+    print(card.number.masked);
+  case CardScanFailure(:final error):
+    print(error); // notFound, invalidImage, …
+  case CardScanCancelled():
+    break;
+}</code></pre>
+      <p>No camera permission is needed. The EXIF orientation is applied. A photo can't be cross-checked like camera frames, so keep strict validation.</p>
+
+      <h2 id="parsing">Parsing text yourself</h2>
+      <p>Already have text from another recognizer? <code>card_scanner_kit_core</code> is pure Dart and works without Flutter:</p>
+<pre><code class="language-dart">final result = const CardTextParser().parse([
+  OcrLine('4242 4242 4242 4242',
+      NormalizedRect(left: 0.1, top: 0.5, width: 0.8, height: 0.08)),
+  OcrLine('VALID THRU 08/29',
+      NormalizedRect(left: 0.4, top: 0.65, width: 0.3, height: 0.03)),
+]);
+print(result.number?.value.masked); // •••• •••• •••• 4242
+print(result.expiry?.value);        // 08/29</code></pre>
+      <p>Boxes are normalized (0 to 1) to the upright image, with a top-left origin. For live input, feed each frame's result to a <code>CardScanAggregator</code> and complete with a <code>ScanPolicy</code>.</p>
+
+      <h2 id="testing">Testing</h2>
+      <p>Your scanner screens run in plain widget tests with the fake platform:</p>
+<pre><code class="language-dart">import 'package:card_scanner_kit_platform_interface/testing.dart';
+
+late FakeCardScannerPlatform fake;
+
+setUp(() {
+  fake = FakeCardScannerPlatform();
+  CardScannerPlatform.instance = fake;
+});
+
+testWidgets('reads a card', (tester) async {
+  await tester.pumpWidget(const MaterialApp(home: PayScreen()));
+  await tester.pump();
+  for (var i = 0; i &lt; 5; i++) {
+    fake.emitLines([RecognizedTextLine('4242 4242 4242 4242', box)]);
+    await tester.pump();
+  }
+  // …expect your screen to show the card.
+});</code></pre>
+      <p>The fake follows the native rules: permission, pause, torch and errors (<code>startError</code>, <code>emitError</code>, <code>emitInterrupted</code>) can all be simulated.</p>
+
+      <h2 id="options">Options</h2>
+<pre><code class="language-dart">const options = CardScanOptions(
+  requiredFields: {CardField.number, CardField.expiry},
+  timeout: Duration(seconds: 30),
+  acceptExpired: false,
+);
+await CardScanner.scan(context, options: options);</code></pre>
+      <table>
+        <thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>requiredFields</code></td><td><code>{number}</code></td><td>Fields that must be read. The number is always required.</td></tr>
+          <tr><td><code>optionalFields</code></td><td><code>{expiry, holderName}</code></td><td>Fields worth waiting <code>gracePeriod</code> for.</td></tr>
+          <tr><td><code>gracePeriod</code></td><td>1.5 s</td><td>How long to wait for optional fields after the required ones.</td></tr>
+          <tr><td><code>policy</code></td><td>—</td><td>A custom <code>ScanPolicy</code> deciding when the scan is complete.</td></tr>
+          <tr><td><code>validation</code></td><td><code>strict</code></td><td><code>strict</code>: Luhn and network lengths. <code>lenient</code>: no Luhn, exact grouping, 5 agreeing frames.</td></tr>
+          <tr><td><code>brands</code></td><td>standard</td><td>A <code>CardBrandRegistry</code> to add or remove networks.</td></tr>
+          <tr><td><code>thresholds</code></td><td>3 / 3 / 5</td><td>Agreeing frames that confirm the number, expiry and name.</td></tr>
+          <tr><td><code>timeout</code></td><td>none</td><td>Fail with <code>CardScanTimeout</code> after scanning this long.</td></tr>
+          <tr><td><code>acceptExpired</code></td><td><code>true</code></td><td>When <code>false</code>, an expired card fails with <code>CardScanCardExpired</code>.</td></tr>
+          <tr><td><code>cardOrientation</code></td><td><code>landscape</code></td><td><code>portrait</code> for vertical cards.</td></tr>
+          <tr><td><code>restrictToGuide</code></td><td><code>true</code></td><td>Read text only in and around the card frame.</td></tr>
+          <tr><td><code>haptics</code></td><td><code>true</code></td><td>Vibrate briefly on success.</td></tr>
+          <tr><td><code>secureScreen</code></td><td><code>false</code></td><td>Block screenshots while scanning (Android).</td></tr>
+          <tr><td><code>resolution</code></td><td><code>high</code></td><td>About 720p, 1080p or 4K.</td></tr>
+          <tr><td><code>recognitionMode</code></td><td><code>accurate</code></td><td><code>fast</code> for older iPhones (Android ignores it).</td></tr>
+          <tr><td><code>maxFramesPerSecond</code></td><td>10</td><td>The most recognitions per second (1–30).</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="results">Results</h2>
+      <p>A <code>ScannedCard</code> holds:</p>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><code>number</code></td><td><code>CardNumber</code></td><td><code>digits</code>, <code>formatted</code>, <code>masked</code>, <code>last4</code>, <code>groups</code>, <code>brand</code>, <code>isLuhnValid</code>. <code>toString()</code> is masked.</td></tr>
+          <tr><td><code>expiry</code></td><td><code>CardExpiry?</code></td><td><code>month</code>, <code>year</code>, <code>formatted</code> (<code>08/29</code>), <code>isExpired()</code>.</td></tr>
+          <tr><td><code>holderName</code></td><td><code>String?</code></td><td>Upper case, Latin script.</td></tr>
+          <tr><td><code>brand</code></td><td><code>CardBrand</code></td><td>From the number's prefix; <code>CardBrand.unknown</code> otherwise.</td></tr>
+          <tr><td><code>layout</code></td><td><code>CardNumberLayout</code></td><td><code>row</code>, <code>column</code> or <code>grid</code>.</td></tr>
+          <tr><td><code>numberConfidence</code>, <code>expiryConfidence</code>, <code>holderNameConfidence</code></td><td><code>double</code></td><td>From 0 to 1.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="states">States</h2>
+<pre class="diagram"><code>CardScanIdle → CardScanRequestingPermission → CardScanStarting → CardScanScanning ⇄ CardScanPaused
+                                                                       ↓
+                                                     CardScanCompleted | CardScanFailed</code></pre>
+      <table>
+        <thead><tr><th>State</th><th>Carries</th></tr></thead>
+        <tbody>
+          <tr><td><code>CardScanScanning</code></td><td><code>preview</code>, voting <code>progress</code>, the latest frame (<code>lastStep</code>) and <code>interrupted</code>.</td></tr>
+          <tr><td><code>CardScanPaused</code></td><td><code>preview</code> and <code>progress</code>.</td></tr>
+          <tr><td><code>CardScanCompleted</code></td><td>The <code>card</code>. The camera keeps running, so <code>reset()</code> scans another instantly.</td></tr>
+          <tr><td><code>CardScanFailed</code></td><td>The <code>error</code>. After a timeout or an expired card the camera keeps running (<code>reset()</code>); after a camera or permission failure it doesn't (<code>start()</code>).</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="errors">Errors</h2>
+      <table>
+        <thead><tr><th>Error</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>CardScanPermissionDenied(permanently)</code></td><td>Camera access was refused; <code>permanently</code> when only Settings can help.</td></tr>
+          <tr><td><code>CardScanPermissionRestricted</code></td><td>A device policy blocks the camera.</td></tr>
+          <tr><td><code>CardScanCameraUnavailable</code></td><td>No usable camera, or another app has it.</td></tr>
+          <tr><td><code>CardScanTimeout(after)</code></td><td>The <code>timeout</code> elapsed.</td></tr>
+          <tr><td><code>CardScanCardExpired(card)</code></td><td>The card has expired and <code>acceptExpired</code> is <code>false</code>.</td></tr>
+          <tr><td><code>CardScanNotFound(missing)</code></td><td>A photo showed no number, or missed a required field.</td></tr>
+          <tr><td><code>CardScanInvalidImage</code></td><td>The bytes aren't an image.</td></tr>
+          <tr><td><code>CardScanUnsupported</code></td><td>The device can't scan cards.</td></tr>
+          <tr><td><code>CardScanUnknownError(cause)</code></td><td>Anything else.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="theming">Theming</h2>
+      <p><code>CardScannerTheme</code> is a <code>ThemeExtension</code>. Set it in your app theme, or pass it to a scanner. Unset values keep their defaults; the widget's theme beats the app theme's.</p>
+<pre><code class="language-dart">MaterialApp(
+  theme: ThemeData(
+    extensions: const [
+      CardScannerTheme(
+        guideLockedColor: Colors.amber,
+        guideRadius: 8,
+        chipBackgroundColor: Color(0xCC1E1B4B),
+      ),
+    ],
+  ),
+);</code></pre>
+      <table>
+        <thead><tr><th>Value</th><th>Default</th></tr></thead>
+        <tbody>
+          <tr><td><code>backgroundColor</code></td><td>Black, behind the camera.</td></tr>
+          <tr><td><code>scrimColor</code></td><td>55% black outside the card frame.</td></tr>
+          <tr><td><code>guideColor</code>, <code>guideLockedColor</code>, <code>guideBorderColor</code></td><td>White corners that turn green; a faint outline.</td></tr>
+          <tr><td><code>guideRadius</code>, <code>guideCornerWidth</code></td><td>16 and 4.</td></tr>
+          <tr><td><code>hintTextStyle</code>, <code>hintBackgroundColor</code></td><td>White <code>bodyMedium</code> on 60% black.</td></tr>
+          <tr><td><code>chipBackgroundColor</code>, <code>chipForegroundColor</code></td><td>60% black and white.</td></tr>
+          <tr><td><code>controlBackgroundColor</code>, <code>controlForegroundColor</code></td><td>The page's round buttons.</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="strings">Text and translation</h2>
+      <p><code>CardScannerStrings</code> holds every visible and announced string, in English by default. Pass a translated copy to <code>CardScanner.scan</code>, <code>CardScannerPage</code>, <code>CardScannerView</code> or <code>CardScannerOverlay</code>:</p>
+<pre><code class="language-dart">await CardScanner.scan(
+  context,
+  strings: const CardScannerStrings(
+    title: 'Escanear tarjeta',
+    hint: 'Coloca la tarjeta dentro del marco',
+    close: 'Cerrar',
+  ),
+);</code></pre>
+      <p>The UI works right to left (digits and dates stay left to right), labels every control for screen readers, reads hints as a live region, and announces each confirmed field.</p>
+
+      <h2 id="brands">Card networks</h2>
+      <p>The standard registry knows Visa, Mastercard (with the 2-series), American Express, Discover, JCB, Diners Club, UnionPay, Maestro and Mada (97 BINs, at a higher priority so Mada wins on co-badged cards). Add or replace networks:</p>
+<pre><code class="language-dart">final brands = CardBrandRegistry.standard.extend([
+  CardBrandRule(
+    brand: CardBrand('acme', 'Acme Pay'),
+    ranges: [IinRange('990000', '990099')],
+    lengths: {16},
+  ),
+]);
+await CardScanner.scan(context, options: CardScanOptions(brands: brands));</code></pre>
+
+      <h2 id="how-it-works">How it works</h2>
+<pre class="diagram"><code>                 your app
+                    │
+           card_scanner_kit               CardScanner, controller, widgets
+             │                 │
+card_scanner_kit_core   card_scanner_kit_platform_interface
+  pure-Dart parsing        native contract (plain channels)
+                             ▲                  ▲
+          card_scanner_kit_ios      card_scanner_kit_android
+          AVFoundation + Vision      CameraX + ML Kit</code></pre>
+      <p><strong>Native code only runs the camera and reads text.</strong> It sends each recognized line with its position to Dart. There, the parser:</p>
+      <ol>
+        <li>Splits lines into digit groups, repairs common misreads and strips box borders (a boxed <code>|4464|</code> keeps several readings).</li>
+        <li>Links neighbouring groups by geometry, in units of character width and group height, into rows, columns and grids.</li>
+        <li>Lists possible numbers in reading order and validates them (Luhn, network lengths, known groupings), skipping phone numbers and the CVV.</li>
+        <li>Finds the expiry date by its label (<code>VALID THRU</code>, <code>EXP</code>, wrapped labels) and the name by its shape and distance from the number.</li>
+        <li>Votes across frames: a field locks once it appears 3 times (the name 5) among the last 10 reads. The scan completes when the required fields lock.</li>
+      </ol>
+      <p>Because all card logic lives once in Dart, both platforms behave the same, and the parser is tested in milliseconds without a device. More in <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+
+      <h2 id="ios">iOS</h2>
+      <ul>
+        <li><code>AVCaptureSession</code> with the back wide-angle camera at about 1080p, rendered into a Flutter texture.</li>
+        <li>Near-range autofocus; focus and exposure follow the card frame.</li>
+        <li><strong>Close-focus zoom:</strong> newer iPhones can't focus on a card held close, so the camera zooms (at most 3×) until a card filling the frame is in focus.</li>
+        <li>Vision text recognition (<code>.accurate</code>, language correction off) inside the card frame, at up to 10 frames per second; the fast level when the device runs hot.</li>
+        <li>Interruptions (background, camera in use) are reported and recovered. A privacy manifest declares no tracking and no collected data.</li>
+      </ul>
+
+      <h2 id="android">Android</h2>
+      <ul>
+        <li>CameraX 1.7 <code>Preview</code> in a Flutter <code>SurfaceProducer</code> texture, upright with Impeller and with SurfaceTexture.</li>
+        <li><code>ImageAnalysis</code> keeps only the latest frame; ML Kit's bundled Latin model reads the card frame region, offline.</li>
+        <li>The same close-focus zoom as on iOS, from the camera's characteristics.</li>
+        <li>The camera closes in the background and reopens in the foreground; "camera in use" is reported as an interruption.</li>
+        <li>Consumer R8 rules keep what ML Kit creates by reflection, so shrunk release builds work.</li>
+      </ul>
+
+      <h2 id="privacy">Privacy and security</h2>
+      <ul>
+        <li>Recognition runs on the device. The library makes no network requests.</li>
+        <li>Camera frames never leave native code and are never written to disk; only text and positions reach Dart.</li>
+        <li>The CVV is never read. <code>CardNumber</code> and <code>ScannedCard</code> mask the number in <code>toString()</code>, and nothing is logged.</li>
+        <li>Android can block screenshots while scanning with <code>secureScreen: true</code>.</li>
+        <li>The library isn't PCI-certified. Don't store full card numbers.</li>
+      </ul>
+
+      <h2 id="troubleshooting">Troubleshooting</h2>
+      <h3>Xcode 27: "deployment target below 15.0"</h3>
+      <p>Flutter's generated <code>Flutter.podspec</code> still declares iOS 13. Raise every pod in your <code>ios/Podfile</code>:</p>
+<pre><code class="language-ruby">IOS_DEPLOYMENT_TARGET = '15.1'
+platform :ios, IOS_DEPLOYMENT_TARGET
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+    target.build_configurations.each do |config|
+      current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      next if current.nil? || Gem::Version.new(current) &gt;= Gem::Version.new(IOS_DEPLOYMENT_TARGET)
+
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = IOS_DEPLOYMENT_TARGET
+    end
+  end
+end</code></pre>
+      <h3>iOS codesign fails with "resource fork, Finder information, or similar detritus"</h3>
+      <p>The project is in an iCloud-synced folder (Desktop or Documents). Move it to a folder iCloud doesn't sync.</p>
+      <h3>The emulator never reads a card</h3>
+      <p>The Android emulator's camera shows a virtual room. Use <code>CardScanner.scanImage</code> with a photo (the example app has sample cards), or a phone.</p>
+      <h3>The card is read slowly or not at all</h3>
+      <p>Fill the frame with the card, in even light without glare. Embossed digits read best at an angle to the light. Use the example's debug scanner to see the recognized text and the votes.</p>
+      <h3>The app is larger on Android</h3>
+      <p>ML Kit's bundled recognizer is about 11&nbsp;MB per CPU architecture. Ship an App Bundle so each device gets only its own.</p>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Card Scanner Kit · MIT license · © 2026 Karim Ebrahem</span>
+      <span><a href="./">Home</a> · <a href="api/">API</a> · <a href="https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>

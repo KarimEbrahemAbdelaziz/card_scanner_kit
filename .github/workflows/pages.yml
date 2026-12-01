@@ -1,0 +1,55 @@
+name: Docs site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - packages/card_scanner_kit/lib/**
+      - packages/card_scanner_kit/README.md
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.7
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: API reference
+        working-directory: packages/card_scanner_kit
+        run: dart doc --output ../../_api
+      - name: Assemble the site
+        run: |
+          mkdir _site
+          cp -R website/. _site/
+          cp -R _api _site/api
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
