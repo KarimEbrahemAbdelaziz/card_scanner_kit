@@ -5,9 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Card Scanner Kit: on-device card scanning for Flutter</title>
   <meta name="description" content="A Flutter plugin that reads a payment card's number, expiry date, cardholder name and brand with the camera, on iOS and Android, with no network access.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://karimebrahemabdelaziz.github.io/card_scanner_kit/">
   <meta property="og:title" content="Card Scanner Kit">
   <meta property="og:description" content="On-device payment card scanning for Flutter. iOS 15.1+ and Android 7.0+.">
-  <meta property="og:image" content="assets/screenshots/scanner.png">
+  <meta property="og:image" content="https://karimebrahemabdelaziz.github.io/card_scanner_kit/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Card Scanner Kit: scan payment cards on the device.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/app.js"></script>
@@ -17,6 +23,7 @@
     <div class="container">
       <a class="brand" href="./"><img src="assets/logo.svg" alt="">Card Scanner Kit</a>
       <nav class="nav" aria-label="Main">
+        <a href="#features" class="hide-small">Features</a>
         <a href="docs.html">Docs</a>
         <a href="docs.html#quick-start" class="hide-small">Quick start</a>
         <a href="api/" class="hide-small">API</a>
@@ -50,6 +57,33 @@
           <div class="phone"><img src="assets/screenshots/scanner.png" alt="The ready-made scanner reading a card whose number is printed in four rows" width="540" height="1200"></div>
           <div class="phone offset"><img src="assets/screenshots/result.png" alt="A scanned Mada card with its details" width="540" height="1200"></div>
         </div>
+      </div>
+    </section>
+
+    <section class="section showcase-section" id="features">
+      <div class="container section-head">
+        <div>
+          <h2>See it in action</h2>
+          <p class="subtitle">From the ready-made scanner to your own overlay, on any card.</p>
+        </div>
+        <div class="showcase-nav">
+          <button class="icon-button" type="button" data-showcase="-1" aria-label="Previous features">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="icon-button" type="button" data-showcase="1" aria-label="Next features">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="showcase" tabindex="0" role="region" aria-label="Feature screenshots">
+          <figure><img src="assets/showcase/scan.webp" alt="Point. Scan. Done. The ready-made scanner reading a card&#39;s number, expiry date and name, opened with one call to CardScanner.scan." width="1080" height="1350" decoding="async"></figure>
+          <figure><img src="assets/showcase/layouts.webp" alt="One row, four rows or 2 × 2: the scanner reading a card with each number layout." width="1080" height="1350" decoding="async"></figure>
+          <figure><img src="assets/showcase/accuracy.webp" alt="Checked, voted, confirmed: the debug scanner with the Luhn check, votes across frames and repaired misreads." width="1080" height="1350" decoding="async"></figure>
+          <figure><img src="assets/showcase/networks.webp" alt="Nine networks, Mada included: Visa, Mastercard, American Express, Discover, JCB, Diners Club, UnionPay, Maestro and Mada, with a scanned Mada card." width="1080" height="1350" decoding="async" loading="lazy"></figure>
+          <figure><img src="assets/showcase/privacy.webp" alt="Nothing leaves the device: on-device recognition, no network requests, the CVV never read, and numbers masked by default." width="1080" height="1350" decoding="async" loading="lazy"></figure>
+          <figure><img src="assets/showcase/custom.webp" alt="Your overlay, our engine: a custom overlay drawn over CardScannerView." width="1080" height="1350" decoding="async" loading="lazy"></figure>
+          <figure><img src="assets/showcase/photos.webp" alt="Scan a photo, no camera needed: CardScanner.scanImage reads a card from any image." width="1080" height="1350" decoding="async" loading="lazy"></figure>
+          <figure><img src="assets/showcase/theming.webp" alt="Polished and yours to theme: the home screen in light and dark, and CardScannerTheme." width="1080" height="1350" decoding="async" loading="lazy"></figure>
       </div>
     </section>
 

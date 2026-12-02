@@ -34,6 +34,7 @@
     addCopyButtons();
     setUpTabs();
     setUpSidebar();
+    setUpShowcase();
   });
 
   // Syntax highlighting for Dart, YAML, XML, Ruby and shell snippets --------
@@ -198,5 +199,35 @@
       var section = document.getElementById(id);
       if (section) observer.observe(section);
     });
+  }
+  // Feature showcase: previous and next buttons for the sideways row ---------
+  function setUpShowcase() {
+    var row = document.querySelector('.showcase');
+    var buttons = document.querySelectorAll('[data-showcase]');
+    if (!row || !buttons.length) return;
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function step() {
+      var panel = row.querySelector('figure');
+      return panel ? panel.getBoundingClientRect().width + 20 : row.clientWidth;
+    }
+    function update() {
+      var end = row.scrollWidth - row.clientWidth - 2;
+      for (var i = 0; i < buttons.length; i++) {
+        var forward = buttons[i].getAttribute('data-showcase') === '1';
+        buttons[i].disabled = forward ? row.scrollLeft >= end : row.scrollLeft <= 2;
+      }
+    }
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener('click', function () {
+        row.scrollBy({
+          left: Number(this.getAttribute('data-showcase')) * step(),
+          behavior: reduceMotion ? 'auto' : 'smooth',
+        });
+      });
+    }
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 })();
