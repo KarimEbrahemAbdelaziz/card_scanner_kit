@@ -1,5 +1,5 @@
 import 'package:card_scanner_kit/card_scanner_kit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'brand_palette.dart';
 import 'card_chip.dart';

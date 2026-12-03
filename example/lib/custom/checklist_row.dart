@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One field in the custom scanner's checklist: an indicator, its name and
 /// what was read.

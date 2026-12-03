@@ -1,5 +1,5 @@
 import 'package:card_scanner_kit/card_scanner_kit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Colours for drawing a card of a given network. Inspired by each network's
 /// typical card colours; no logos are used.

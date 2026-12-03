@@ -7,8 +7,8 @@ import 'package:card_scanner_kit_example/photo/photo_scan_page.dart';
 import 'package:card_scanner_kit_example/result/result_page.dart';
 import 'package:card_scanner_kit_example/settings/settings_page.dart';
 import 'package:card_scanner_kit_platform_interface/testing.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/test_support.dart';
 

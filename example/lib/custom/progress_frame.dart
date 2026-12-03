@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The custom scanner's card frame: everything outside is dimmed, and the
 /// frame's outline fills clockwise as the scan progresses.

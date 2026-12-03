@@ -1,5 +1,6 @@
 import 'package:card_scanner_kit/card_scanner_kit.dart';
 import 'package:card_scanner_kit_example/app/app_theme.dart';
+import 'package:card_scanner_kit_example/app/example_app.dart';
 import 'package:card_scanner_kit_example/app/example_settings.dart';
 import 'package:card_scanner_kit_example/app/settings_scope.dart';
 import 'package:card_scanner_kit_example/custom/checklist_panel.dart';
@@ -14,11 +15,13 @@ import 'package:card_scanner_kit_example/home/home_page.dart';
 import 'package:card_scanner_kit_example/photo/photo_scan_page.dart';
 import 'package:card_scanner_kit_example/photo/sample_card_tile.dart';
 import 'package:card_scanner_kit_example/result/card_face.dart';
+import 'package:card_scanner_kit_example/result/confidence_row.dart';
 import 'package:card_scanner_kit_example/result/result_page.dart';
+import 'package:card_scanner_kit_example/settings/choice_setting.dart';
 import 'package:card_scanner_kit_example/settings/settings_page.dart';
 import 'package:card_scanner_kit_platform_interface/testing.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/test_support.dart';
 
@@ -33,15 +36,44 @@ void main() {
 
   setUp(() => fake = installFakePlatform());
 
+  final sampleCard = ScannedCard(
+    number: CardNumber('5081 6000 2468 0132'),
+    layout: CardNumberLayout.column,
+    numberConfidence: 0.93,
+    expiry: CardExpiry(11, 2028),
+    expiryConfidence: 0.8,
+    holderName: 'SARA ALI',
+    holderNameConfidence: 0.66,
+  );
+
+  void phone(WidgetTester tester) {
+    tester.view
+      ..physicalSize = const Size(393, 852)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  /// Scrolls the screen's list until [target] is on screen.
+  Future<void> scrollTo(WidgetTester tester, Finder target) async {
+    await tester.scrollUntilVisible(
+      target,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+  }
+
   Future<void> pumpScreen(
     WidgetTester tester,
     Widget screen,
     Brightness brightness,
   ) async {
-    tester.view
-      ..physicalSize = const Size(393, 852)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+    phone(tester);
     final settings = ValueNotifier(const ExampleSettings());
     addTearDown(settings.dispose);
     await tester.pumpWidget(
@@ -82,18 +114,16 @@ void main() {
       });
 
       testWidgets('result', (tester) async {
-        final card = ScannedCard(
-          number: CardNumber('5081 6000 2468 0132'),
-          layout: CardNumberLayout.column,
-          numberConfidence: 0.93,
-          expiry: CardExpiry(11, 2028),
-          expiryConfidence: 0.8,
-          holderName: 'SARA ALI',
-          holderNameConfidence: 0.66,
-        );
-        await pumpScreen(tester, ResultPage(card: card), brightness);
+        await pumpScreen(tester, ResultPage(card: sampleCard), brightness);
         expect(find.byType(CardFace), findsOneWidget);
         await expectGolden('result', brightness);
+      });
+
+      testWidgets('result, scrolled to the confidence', (tester) async {
+        await pumpScreen(tester, ResultPage(card: sampleCard), brightness);
+        await scrollTo(tester, find.widgetWithText(ConfidenceRow, 'Name'));
+        expect(find.byType(ConfidenceRow), findsNWidgets(3));
+        await expectGolden('result_confidence', brightness);
       });
 
       testWidgets('scan a photo', (tester) async {
@@ -105,6 +135,28 @@ void main() {
       testWidgets('settings', (tester) async {
         await pumpScreen(tester, const SettingsPage(), brightness);
         await expectGolden('settings', brightness);
+      });
+
+      testWidgets('settings, scrolled to the end', (tester) async {
+        await pumpScreen(tester, const SettingsPage(), brightness);
+        await scrollTo(tester, find.byType(ChoiceSetting<ThemeMode>));
+        await expectGolden('settings_end', brightness);
+      });
+
+      testWidgets('app', (tester) async {
+        phone(tester);
+        await tester.pumpWidget(
+          ExampleApp(
+            initialSettings: ExampleSettings(
+              themeMode: brightness == Brightness.light
+                  ? ThemeMode.light
+                  : ThemeMode.dark,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePage), findsOneWidget);
+        await expectGolden('app', brightness);
       });
 
       testWidgets('custom scanner, halfway', (tester) async {

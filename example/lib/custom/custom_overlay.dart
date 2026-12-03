@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:card_scanner_kit/card_scanner_kit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'checklist_panel.dart';
 import 'custom_top_bar.dart';

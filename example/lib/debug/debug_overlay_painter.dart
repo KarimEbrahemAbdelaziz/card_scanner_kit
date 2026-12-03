@@ -1,5 +1,5 @@
 import 'package:card_scanner_kit/card_scanner_kit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Debug switches for the live scan page. Every overlay is off by default,
 /// so scanning looks exactly like the library's default UI.

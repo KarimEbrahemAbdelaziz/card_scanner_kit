@@ -2,7 +2,7 @@ name: card_scanner_kit
 description: >-
   On-device payment card scanner for Flutter. Reads the card number (row,
   column and 2x2 layouts), expiry date, cardholder name and brand. No network.
-version: 1.0.0
+version: 1.0.1
 homepage: https://karimebrahemabdelaziz.github.io/card_scanner_kit/
 repository: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/tree/main/packages/card_scanner_kit
 issue_tracker: https://github.com/KarimEbrahemAbdelaziz/card_scanner_kit/issues
@@ -35,6 +35,7 @@ dependencies:
   card_scanner_kit_platform_interface: ^1.0.0
   flutter:
     sdk: flutter
+  material_ui: ^1.2.0
 
 dev_dependencies:
   fake_async: ^1.3.3

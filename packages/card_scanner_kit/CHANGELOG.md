@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2026-12-03)
+
+- **Breaking:** the widgets now use
+  [`material_ui`](https://pub.dev/packages/material_ui) instead of
+  `package:flutter/material.dart`. `CardScannerTheme` extends `material_ui`'s
+  `ThemeExtension`, so an app still on `flutter/material.dart` can't put it in
+  its `ThemeData`; pass it with `theme:` to `CardScanner.scan` or
+  `CardScannerView` instead. Scanning itself works in either kind of app.
+
 ## 1.0.0 (2026-12-01)
 
 First public release. The package apps depend on.

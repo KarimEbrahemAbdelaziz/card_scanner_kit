@@ -204,8 +204,12 @@ CardScanner.scan(
 );
 ```
 
-`CardScannerTheme` is a `ThemeExtension` with 13 values; `CardScannerStrings`
-holds every visible and announced string (English by default).
+`CardScannerTheme` is a `ThemeExtension` from
+[`material_ui`](https://pub.dev/packages/material_ui) with 13 values;
+`CardScannerStrings` holds every visible and announced string (English by
+default). An app still on `package:flutter/material.dart` can't put the theme
+in its `ThemeData`, so it passes it to `CardScanner.scan` or `CardScannerView`
+with `theme:` instead.
 
 ## Example app
 

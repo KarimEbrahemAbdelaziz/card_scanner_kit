@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A payment card's contact chip, drawn in gold.
 class CardChip extends StatelessWidget {

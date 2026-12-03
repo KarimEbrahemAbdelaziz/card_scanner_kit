@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One field's confidence as a labelled bar, or "not read".
 class ConfidenceRow extends StatelessWidget {

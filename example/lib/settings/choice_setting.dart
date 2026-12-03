@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A setting with a few exclusive choices, shown as a segmented button.
 class ChoiceSetting<T> extends StatelessWidget {

@@ -2,8 +2,8 @@ import 'package:card_scanner_kit_example/app/app_theme.dart';
 import 'package:card_scanner_kit_example/app/example_settings.dart';
 import 'package:card_scanner_kit_example/app/settings_scope.dart';
 import 'package:card_scanner_kit_platform_interface/testing.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A recognized line with confidence 0.9.
 RecognizedTextLine line(

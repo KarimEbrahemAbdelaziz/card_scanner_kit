@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The example's Material 3 themes: an indigo scheme in light and dark.
 abstract final class AppTheme {

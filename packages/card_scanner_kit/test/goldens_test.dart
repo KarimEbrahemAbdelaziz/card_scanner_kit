@@ -1,7 +1,7 @@
 import 'package:card_scanner_kit/card_scanner_kit.dart';
 import 'package:card_scanner_kit_platform_interface/testing.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/fixtures.dart';
 

@@ -321,7 +321,7 @@ await CardScanner.scan(context, options: options);</code></pre>
       </table>
 
       <h2 id="theming">Theming</h2>
-      <p><code>CardScannerTheme</code> is a <code>ThemeExtension</code>. Set it in your app theme, or pass it to a scanner. Unset values keep their defaults; the widget's theme beats the app theme's.</p>
+      <p><code>CardScannerTheme</code> is a <code>ThemeExtension</code> from <a href="https://pub.dev/packages/material_ui"><code>material_ui</code></a>. Set it in your app theme, or pass it to a scanner. Unset values keep their defaults; the widget's theme beats the app theme's. An app still on <code>package:flutter/material.dart</code> can't put it in its <code>ThemeData</code>, so it passes it with <code>theme:</code> instead.</p>
 <pre><code class="language-dart">MaterialApp(
   theme: ThemeData(
     extensions: const [

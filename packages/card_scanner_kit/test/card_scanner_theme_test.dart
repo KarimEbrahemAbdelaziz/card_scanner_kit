@@ -1,6 +1,6 @@
 import 'package:card_scanner_kit/src/presentation/card_scanner_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Future<ResolvedCardScannerTheme> resolve(

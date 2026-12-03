@@ -1,5 +1,5 @@
 import 'package:card_scanner_kit_core/card_scanner_kit_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../card_scanner_strings.dart';
 import '../card_scanner_theme.dart';

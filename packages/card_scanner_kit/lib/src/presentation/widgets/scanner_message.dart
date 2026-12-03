@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A centred card explaining a problem, with an optional action: missing
 /// camera permission, a camera failure, a timeout, an expired card.
